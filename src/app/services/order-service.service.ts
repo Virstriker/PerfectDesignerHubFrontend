@@ -2,7 +2,8 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { constant } from '../constants/constants';
 import { ResponseDto } from '../interfaces/customer';
-import { Observable } from 'rxjs/internal/Observable';
+import { Observable, from } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import { addOrderDto, getOrderDto } from '../interfaces/order';
 
 
@@ -61,10 +62,94 @@ export class OrderServiceService {
     return this.http.delete(url, { headers: this.getAuthHeaders() });
   }
 
-  getImageUrl(file:any): Observable<any>{
-    const formData: FormData = new FormData();
-    formData.append('image', file);
-    return this.http.post(this.uploadImageUrl, formData);
+  private compressImage(file: File): Promise<File> {
+    const SKIP_THRESHOLD_BYTES = 800 * 1024; // 800 KB
+    const TARGET_MAX_BYTES = 1024 * 1024;    // 1 MB
+    const MAX_DIMENSION = 1600;
+
+    if (!file || !(file instanceof File) || !file.type.startsWith('image/')) {
+      return Promise.resolve(file);
+    }
+    if (file.type === 'image/gif' || file.type === 'image/svg+xml' || file.size <= SKIP_THRESHOLD_BYTES) {
+      return Promise.resolve(file);
+    }
+
+    return new Promise((resolve) => {
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+
+      const cleanupAndResolve = (result: File) => {
+        URL.revokeObjectURL(objectUrl);
+        resolve(result);
+      };
+
+      img.onerror = () => cleanupAndResolve(file);
+
+      img.onload = async () => {
+        try {
+          const renderToBlob = (maxDim: number, quality: number): Promise<Blob | null> => {
+            let width = img.naturalWidth || img.width;
+            let height = img.naturalHeight || img.height;
+            if (width > maxDim || height > maxDim) {
+              const scale = maxDim / Math.max(width, height);
+              width = Math.max(1, Math.round(width * scale));
+              height = Math.max(1, Math.round(height * scale));
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return Promise.resolve(null);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            return new Promise((res) => canvas.toBlob((b) => res(b), 'image/jpeg', quality));
+          };
+
+          const attempts: Array<[number, number]> = [
+            [MAX_DIMENSION, 0.82],
+            [MAX_DIMENSION, 0.72],
+            [MAX_DIMENSION, 0.62],
+            [1200, 0.65],
+            [1000, 0.55]
+          ];
+
+          let bestBlob: Blob | null = null;
+          for (const [dim, q] of attempts) {
+            const blob = await renderToBlob(dim, q);
+            if (!blob) break;
+            bestBlob = blob;
+            if (blob.size <= TARGET_MAX_BYTES) break;
+          }
+
+          if (!bestBlob || bestBlob.size >= file.size) {
+            cleanupAndResolve(file);
+            return;
+          }
+
+          const baseName = file.name.replace(/\.[^.]+$/, '') || 'image';
+          const compressedFile = new File([bestBlob], `${baseName}.jpg`, {
+            type: 'image/jpeg',
+            lastModified: Date.now()
+          });
+          cleanupAndResolve(compressedFile);
+        } catch {
+          cleanupAndResolve(file);
+        }
+      };
+
+      img.src = objectUrl;
+    });
+  }
+
+  getImageUrl(file: any): Observable<any> {
+    return from(this.compressImage(file)).pipe(
+      switchMap((processedFile) => {
+        const formData: FormData = new FormData();
+        formData.append('image', processedFile);
+        return this.http.post(this.uploadImageUrl, formData);
+      })
+    );
   }
 
   searchOrder(id:any){

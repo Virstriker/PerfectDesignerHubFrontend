@@ -118,7 +118,9 @@
   @media (max-width: 640px) {
     .add-customer-container {
       padding: 0rem;
-      height: 100vh;
+      min-height: 100vh;
+      min-height: 100dvh;
+      height: auto;
     }
     .form-container {
       padding: 1rem;

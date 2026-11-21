@@ -1,12 +1,16 @@
 div{
-    height: 100vh;
+    min-height: 100vh;
+    min-height: 100dvh;
     width: 100%;
+    padding: 24px;
     display: flex;
     justify-content: center;
     align-items: center;
     flex-direction: column;
+    text-align: center;
     background: url("./../../assets/tailorbackground.jpg");
-    background-size:cover;
+    background-size: cover;
+    background-position: center;
     background-repeat: no-repeat;
 }
 p{
@@ -64,6 +68,13 @@ p{
 .button-53:hover:after {
   bottom: 2px;
   left: 2px;
+}
+
+@media (max-width: 1024px) and (min-width: 769px) {
+  p {
+    font-size: 36px;
+    margin: 36px 0px;
+  }
 }
 
 @media (max-width: 768px) {

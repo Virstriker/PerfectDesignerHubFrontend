@@ -213,6 +213,7 @@
 
 table {
   width: 100%;
+  min-width: 720px;
   border-collapse: collapse;
   margin-bottom: 0;
   border-radius: 8px;
@@ -371,14 +372,24 @@ tr:hover {
 }
 
 /* Responsive adjustments */
+@media (max-width: 768px) {
+  .add-button,
+  .download-pdf-button {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media (max-width: 600px) {
   .container {
     padding: 10px;
   }
   
   .add-button {
-    bottom: 20px;
     right: 20px;
+  }
+
+  .download-pdf-button {
+    right: 80px;
   }
   
   table {
@@ -396,24 +407,24 @@ tr:hover {
     flex-direction: row;
     align-items: end;
     justify-content: flex-start;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
 
   .employee-selector {
-    flex: 1;
+    flex: 1 1 200px;
     min-width: 200px;
     max-width: 300px;
   }
 
   .date-selector {
-    flex: 2;
+    flex: 2 1 320px;
     flex-direction: row;
     justify-content: flex-start;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
   }
 
   .date-selector select {
-    flex: 1;
+    flex: 1 1 120px;
     min-width: 120px;
   }
 }

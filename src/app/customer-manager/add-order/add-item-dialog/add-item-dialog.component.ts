@@ -411,6 +411,7 @@ export class AddItemDialogComponent implements OnChanges {
   // Image Uploads (Google Drive)
   onClothImageUpload(event: any) {
     const file = event.target.files?.[0];
+    if (event.target) event.target.value = '';
     if (file) {
       const oldImage = this.topForm.clothimage;
       // Instant local preview
@@ -461,6 +462,7 @@ export class AddItemDialogComponent implements OnChanges {
 
   onDesignImageUpload(event: any) {
     const file = event.target.files?.[0];
+    if (event.target) event.target.value = '';
     if (file) {
       const oldImage = this.selectedType === 'top' ? this.topForm.designimage : this.bottomForm.designimage;
       // Instant local preview

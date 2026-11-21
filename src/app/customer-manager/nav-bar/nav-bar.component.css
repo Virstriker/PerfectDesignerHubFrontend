@@ -9,24 +9,50 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  max-width: 100%;
+  gap: 12px;
 }
 
 .logo {
   font-size: 24px;
   font-weight: bold;
   color: white;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .menu.desktop-menu {
   display: flex;
   gap: 20px;
   align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .menu.desktop-menu a {
   color: white;
   text-decoration: none;
   padding: 10px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1120px) and (min-width: 769px) {
+  .navbar {
+    padding: 12px 14px;
+  }
+
+  .logo {
+    font-size: 20px;
+  }
+
+  .menu.desktop-menu {
+    gap: 8px 12px;
+  }
+
+  .menu.desktop-menu a {
+    padding: 8px 6px;
+    font-size: 14px;
+  }
 }
 
 .menu.desktop-menu a:hover {

@@ -1,6 +1,7 @@
 /* Global Container for centering the login box */
 .login-container {
-    height: 100vh;
+    min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -81,7 +82,8 @@
   .toast {
     visibility: hidden;
     min-width: 250px;
-    margin-left: -125px;
+    max-width: calc(100vw - 32px);
+    transform: translateX(-50%);
     background-color: #ff0000;
     color: #fff;
     text-align: center;

@@ -6,6 +6,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 12px;
     margin-bottom: 20px;
   }
   
@@ -44,8 +45,8 @@
     font-size: 16px;
     cursor: pointer;
     transition: background-color 0.3s;
-    cursor: pointer;
-
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   
   .add-customer-btn:hover {
@@ -103,6 +104,9 @@
   border-radius: 0.5rem;
   width: 100%;
   max-width: 28rem;
+  margin: 16px;
+  max-height: 90vh;
+  overflow-y: auto;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 

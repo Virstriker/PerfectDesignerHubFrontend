@@ -1,4 +1,4 @@
-:host { display: block; background: #f8fafc; min-height: 100vh; color: #2d3748;
+:host { display: flex; flex-direction: column; flex: 1; background: #f8fafc; color: #2d3748;
   font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
 
 svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -9,6 +9,12 @@ svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-widt
   padding: 12px 18px;
   background: #ffffff; border-bottom: 1px solid #e2e8f0;
 }
+
+@media (max-width: 768px) {
+  .topbar {
+    top: 52px;
+  }
+}
 .topbar h1 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
 .topbar .count { margin-left: auto; font-size: 13px; font-weight: 600; color: #718096; }
 .icon-btn { width: 38px; height: 38px; border: 0; background: transparent; border-radius: 10px;
@@ -16,7 +22,7 @@ svg.i { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-widt
 .icon-btn:hover { background: #f1f5f9; }
 
 .list {
-  max-width: 760px; margin: 0 auto; padding: 18px 14px calc(80px + env(safe-area-inset-bottom, 0px));
+  max-width: 760px; margin: 0 auto; padding: 18px 14px 24px;
   display: flex; flex-direction: column; gap: 10px;
 }
 

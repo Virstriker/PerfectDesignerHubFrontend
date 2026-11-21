@@ -3,7 +3,9 @@
    ========================================================= */
 
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   width: 100%;
 }
 
@@ -15,7 +17,7 @@
 }
 
 .add-order-app {
-  min-height: 100vh;
+  flex: 1;
   background-color: #ffffff;
   color: #2d3748;
   display: flex;
@@ -25,7 +27,7 @@
   line-height: 1.45;
   position: relative;
   box-sizing: border-box;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* ---------- Top Bar ---------- */
@@ -39,6 +41,12 @@
   padding: calc(env(safe-area-inset-top, 0px) + 12px) 20px 12px;
   background-color: #ffffff;
   border-bottom: 1px solid #e2e8f0;
+}
+
+@media (max-width: 768px) {
+  :host-context(.page-content) .topbar {
+    top: 52px;
+  }
 }
 
 .topbar h1 {
@@ -579,7 +587,12 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 @media (max-width: 768px) {
   :host-context(.page-content) .actionbar {
-    bottom: calc(55px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: 12px;
+  }
+
+  :host-context(.page-content) .form-view {
+    padding-bottom: 24px;
   }
 }
 

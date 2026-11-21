@@ -967,6 +967,18 @@
 }
 
 /* ================= Responsive Styles (Mobile & Tablet) ================= */
+@media (max-width: 900px) and (min-width: 641px) {
+  .dialog-content {
+    max-width: 92vw;
+    max-height: 92vh;
+    max-height: 92dvh;
+  }
+
+  .dialog-header {
+    padding: 14px 18px;
+  }
+}
+
 @media (max-width: 640px) {
   .dialog-overlay {
     padding: 0;
@@ -976,7 +988,9 @@
   .dialog-content {
     max-width: 100%;
     max-height: 100vh;
+    max-height: 100dvh;
     height: 100vh;
+    height: 100dvh;
     border-radius: 0;
     box-shadow: none;
   }
