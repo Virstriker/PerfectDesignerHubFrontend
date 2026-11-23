@@ -423,4 +423,10 @@
       <img [src]="popupImageUrl" alt="Preview" class="popup-image">
     </div>
   </div>
+
+  <!-- Clipboard Toast -->
+  <div class="clipboard-toast" *ngIf="toastMessage" role="status" aria-live="polite">
+    <i class="fab fa-whatsapp"></i>
+    <span>{{ toastMessage }}</span>
+  </div>
 </div>

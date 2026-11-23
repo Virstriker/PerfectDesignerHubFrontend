@@ -67,11 +67,42 @@
           <option value="today">Today</option>
           <option value="week">This Week</option>
           <option value="month">This Month</option>
+          <option value="custom">Custom Range</option>
         </select>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="m6 9 6 6 6-6"/>
         </svg>
       </div>
+
+      <div class="custom-date-range" *ngIf="selectedDateFilter === 'custom'">
+        <label class="date-input-wrap">
+          <span class="date-label">From</span>
+          <input
+            type="date"
+            [(ngModel)]="customStartDate"
+            (change)="customDateError = ''"
+            (keyup.enter)="applyCustomDateRange()"
+            aria-label="From date"
+          />
+        </label>
+        <label class="date-input-wrap">
+          <span class="date-label">To</span>
+          <input
+            type="date"
+            [(ngModel)]="customEndDate"
+            (change)="customDateError = ''"
+            (keyup.enter)="applyCustomDateRange()"
+            aria-label="To date"
+          />
+        </label>
+        <button type="button" class="btn-apply-range" (click)="applyCustomDateRange()">
+          Apply
+        </button>
+      </div>
+    </div>
+
+    <div class="date-range-error" *ngIf="selectedDateFilter === 'custom' && customDateError" role="alert">
+      {{ customDateError }}
     </div>
 
     <!-- Panel (Desktop Table & Mobile Cards) -->

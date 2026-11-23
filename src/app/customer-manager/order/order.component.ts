@@ -21,6 +21,9 @@ export class OrderComponent implements OnInit {
   searchTerm: string = '';
   selectedStatus: string = '1';
   selectedDateFilter: string = 'week';
+  customStartDate: string = '';
+  customEndDate: string = '';
+  customDateError: string = '';
   totalPrice: number = 0;
   loading: boolean = true;
   lastFilter: string = 'today';
@@ -89,76 +92,84 @@ export class OrderComponent implements OnInit {
     return (status === 1 || status === 2) && deliveryDate < today;
   }
 
+  private formatLocalDate(date: Date): string {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  private fetchOrdersByDateRange(startDate: Date | string, endDate: Date | string): void {
+    this.loading = true;
+    this.orderService.getFilterOrders({ startDate, endDate }).subscribe({
+      next: (response: ResponseDto) => {
+        if (response.isSuccess) {
+          this.orders = response.responseObject;
+          const list = this.selectedStatus !== 'all'
+            ? this.orders.filter(order => order.orderstatus === parseInt(this.selectedStatus))
+            : [...this.orders];
+          this.filteredOrders = list.sort(
+            (a, b) => new Date(b.orderdate).getTime() - new Date(a.orderdate).getTime()
+          );
+          this.calculateTotalPrice();
+          this.loading = false;
+        } else {
+          alert(response.message);
+          this.loading = false;
+        }
+      },
+      error: () => { this.loading = false; }
+    });
+  }
+
+  applyCustomDateRange(): void {
+    this.customDateError = '';
+    if (!this.customStartDate || !this.customEndDate) {
+      this.customDateError = 'Please select both From and To dates.';
+      return;
+    }
+    if (this.customStartDate > this.customEndDate) {
+      this.customDateError = 'From date cannot be after To date.';
+      return;
+    }
+    this.fetchOrdersByDateRange(this.customStartDate, this.customEndDate);
+  }
+
   applyFilters() {
     let filtered = this.orders;
     // Apply date filter
     if (this.selectedDateFilter !== this.lastFilter) {
       this.lastFilter = this.selectedDateFilter;
+      if (this.selectedDateFilter !== 'custom') {
+        this.customDateError = '';
+      }
       const today = new Date();
-      this.loading = true;
       switch (this.selectedDateFilter) {
         case 'today':
-          this.orderService.getFilterOrders({
-            startDate: new Date(),
-            endDate: new Date()
-          }).subscribe({
-            next: (response: ResponseDto) => {
-              if (response.isSuccess) {
-                this.orders = response.responseObject;
-                this.filteredOrders = this.orders
-                  .filter(order => order.orderstatus === parseInt(this.selectedStatus))
-                  .sort((a, b) => new Date(b.orderdate).getTime() - new Date(a.orderdate).getTime());
-                this.calculateTotalPrice();
-                this.loading = false;
-              } else {
-                alert(response.message);
-                this.loading = false;
-              }
-            },
-            error: () => { this.loading = false; }
-          });
+          this.fetchOrdersByDateRange(new Date(), new Date());
           break;
         case 'week':
-          this.orderService.getFilterOrders({
-            startDate: new Date(today.setDate(today.getDate() - today.getDay())),
-            endDate: new Date(today.setDate(today.getDate() - today.getDay() + 6))
-          }).subscribe({
-            next: (response: ResponseDto) => {
-              if (response.isSuccess) {
-                this.orders = response.responseObject;
-                this.filteredOrders = this.orders
-                  .filter(order => order.orderstatus === parseInt(this.selectedStatus))
-                  .sort((a, b) => new Date(b.orderdate).getTime() - new Date(a.orderdate).getTime());
-                this.calculateTotalPrice();
-                this.loading = false;
-              } else {
-                alert(response.message);
-                this.loading = false;
-              }
-            },
-            error: () => { this.loading = false; }
-          });
+          this.fetchOrdersByDateRange(
+            new Date(today.setDate(today.getDate() - today.getDay())),
+            new Date(today.setDate(today.getDate() - today.getDay() + 6))
+          );
           break;
         case 'month':
-          this.orderService.getFilterOrders({
-            startDate: new Date(today.getFullYear(), today.getMonth(), 1),
-            endDate: new Date(today.getFullYear(), today.getMonth() + 1, 0)
-          }).subscribe({
-            next: (response: ResponseDto) => {
-              if (response.isSuccess) {
-                this.orders = response.responseObject;
-                this.filteredOrders = this.orders
-                  .filter(order => order.orderstatus === parseInt(this.selectedStatus))
-                  .sort((a, b) => new Date(b.orderdate).getTime() - new Date(a.orderdate).getTime());
-                this.calculateTotalPrice();
-                this.loading = false;
-              } else {
-                alert(response.message);
-                this.loading = false;
-              }
-            },
-            error: () => { this.loading = false; }
-          });
+          this.fetchOrdersByDateRange(
+            new Date(today.getFullYear(), today.getMonth(), 1),
+            new Date(today.getFullYear(), today.getMonth() + 1, 0)
+          );
+          break;
+        case 'custom':
+          this.customDateError = '';
+          if (!this.customStartDate || !this.customEndDate) {
+            const now = new Date();
+            const sevenDaysAgo = new Date(now);
+            sevenDaysAgo.setDate(now.getDate() - 7);
+            this.customEndDate = this.formatLocalDate(now);
+            this.customStartDate = this.formatLocalDate(sevenDaysAgo);
+          }
+          this.applyCustomDateRange();
           break;
       }
     }

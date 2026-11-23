@@ -44,6 +44,8 @@ export class OrderDetailsComponent implements OnInit {
   qrCodeUrl: string = '';
   popupImageUrl: string = '';
   showImagePopup = false;
+  toastMessage: string = '';
+  private toastTimeout: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private orderService: OrderServiceService,
@@ -342,6 +344,57 @@ export class OrderDetailsComponent implements OnInit {
     }
   }
 
+  private isMobileScreen(): boolean {
+    const isSmallScreen =
+      (typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 768px)').matches) ||
+      window.innerWidth <= 768;
+    const isMobileUA = /Android|webOS|iPhone|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+    return isSmallScreen || isMobileUA;
+  }
+
+  private async copyToClipboard(text: string): Promise<boolean> {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fall back to execCommand when clipboard API rejects (e.g. expired user gesture)
+      }
+    }
+
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.readOnly = true;
+    textarea.style.position = 'fixed';
+    textarea.style.top = '0';
+    textarea.style.left = '-9999px';
+    textarea.style.opacity = '0';
+    textarea.style.fontSize = '16px';
+    document.body.appendChild(textarea);
+
+    try {
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, text.length);
+      return document.execCommand('copy');
+    } catch {
+      return false;
+    } finally {
+      document.body.removeChild(textarea);
+    }
+  }
+
+  private showToast(message: string, durationMs: number = 4000): void {
+    this.toastMessage = message;
+    if (this.toastTimeout) {
+      clearTimeout(this.toastTimeout);
+    }
+    this.toastTimeout = setTimeout(() => {
+      this.toastMessage = '';
+      this.toastTimeout = null;
+    }, durationMs);
+  }
+
   async sendWhatsAppMessage() {
     const phoneNumber = (this.order.order.phonenumber || '').toString().replace(/[^0-9]/g, '');
 
@@ -378,9 +431,22 @@ export class OrderDetailsComponent implements OnInit {
     message += '*PERFECT DESIGNER HUB*\n';
     message += 'Visit us again soon! ';
 
+    const copied = await this.copyToClipboard(message);
+    if (copied) {
+      this.showToast("Bill message copied to clipboard. Paste it if WhatsApp doesn't prefill.");
+    }
+
     const formattedPhone = phoneNumber.startsWith('91') ? phoneNumber : `91${phoneNumber}`;
-    const webWhatsappUrl = `https://web.whatsapp.com/send?phone=${formattedPhone}&text=${encodeURIComponent(message)}`;
-    window.open(webWhatsappUrl, '_blank');
+    if (this.isMobileScreen()) {
+      const mobileWhatsappUrl = `https://api.whatsapp.com/send?phone=${formattedPhone}&text=${encodeURIComponent(message)}`;
+      const opened = window.open(mobileWhatsappUrl, '_blank');
+      if (!opened) {
+        window.location.href = mobileWhatsappUrl;
+      }
+    } else {
+      const webWhatsappUrl = `https://web.whatsapp.com/send?phone=${formattedPhone}&text=${encodeURIComponent(message)}`;
+      window.open(webWhatsappUrl, '_blank');
+    }
   }
 
   downloadPdf(orderId: number): void {

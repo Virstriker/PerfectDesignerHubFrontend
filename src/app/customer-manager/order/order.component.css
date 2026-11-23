@@ -137,6 +137,8 @@
 /* ---------- Filters ---------- */
 .filters {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
   margin-bottom: 14px;
 }
@@ -180,6 +182,81 @@
   height: 16px;
   color: #718096;
   pointer-events: none;
+}
+
+.custom-date-range {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.date-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background-color: #ffffff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+
+.date-input-wrap:focus-within {
+  border-color: #2d3748;
+  box-shadow: 0 0 0 3px rgba(45, 55, 72, 0.1);
+}
+
+.date-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #718096;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.date-input-wrap input[type="date"] {
+  border: 0;
+  background: transparent;
+  color: #2d3748;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.btn-apply-range {
+  height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 12px;
+  background-color: #2d3748;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+  box-shadow: 0 1px 3px rgba(45, 55, 72, 0.15);
+}
+
+.btn-apply-range:hover {
+  background-color: #1a202c;
+}
+
+.btn-apply-range:active {
+  transform: scale(0.97);
+}
+
+.date-range-error {
+  margin: -6px 0 12px 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #dc2626;
 }
 
 /* ---------- Panel Container (Desktop Table) ---------- */
@@ -496,7 +573,36 @@ tbody tr:hover {
   }
 
   .filters .select {
+    flex: 1 1 calc(50% - 5px);
     max-width: none;
+  }
+
+  .custom-date-range {
+    flex: 1 1 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .date-input-wrap {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    height: auto;
+    padding: 7px 10px;
+    width: 100%;
+  }
+
+  .date-input-wrap input[type="date"] {
+    width: 100%;
+    font-size: 14px;
+  }
+
+  .btn-apply-range {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 42px;
   }
 
   .panel {
