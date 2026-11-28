@@ -166,22 +166,34 @@ export class OrderDetailsComponent implements OnInit {
 
     if (itemType === 'top') {
       if (index !== undefined) {
-        const itemToUpdate = { ...event.item };
+        const existing = this.order.tops[index];
+        const itemToUpdate = {
+          ...(existing?.id ? { id: existing.id } : {}),
+          ...(existing?.ordertableid ? { ordertableid: existing.ordertableid } : {}),
+          ...event.item
+        };
         delete itemToUpdate._index;
         this.order.tops[index] = itemToUpdate;
       } else {
         const newItem = { ...event.item };
         delete newItem._index;
+        delete newItem.id;
         this.order.tops.push(newItem);
       }
     } else {
       if (index !== undefined) {
-        const itemToUpdate = { ...event.item };
+        const existing = this.order.bottoms[index];
+        const itemToUpdate = {
+          ...(existing?.id ? { id: existing.id } : {}),
+          ...(existing?.ordertableid ? { ordertableid: existing.ordertableid } : {}),
+          ...event.item
+        };
         delete itemToUpdate._index;
         this.order.bottoms[index] = itemToUpdate;
       } else {
         const newItem = { ...event.item };
         delete newItem._index;
+        delete newItem.id;
         this.order.bottoms.push(newItem);
       }
     }
@@ -214,17 +226,25 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   saveChanges() {
+    if (this.loading) return;
+    this.order.order.totalprice = this.calculateTotalPrice();
+    this.loading = true;
     this.orderService.updateOrder(this.order).subscribe({
       next: (response: ResponseDto) => {
+        this.loading = false;
         if (response.isSuccess) {
+          if (response.responseObject) {
+            this.order = response.responseObject;
+          }
           this.isEditing = false;
           this.originalOrder = JSON.parse(JSON.stringify(this.order));
           alert('Order updated successfully!');
         } else {
-          alert('Error updating order. Please try again.');
+          alert(response.message || 'Error updating order. Please try again.');
         }
       },
       error: (error: any) => {
+        this.loading = false;
         console.error('Error updating order:', error);
         alert('An unexpected error occurred. Please try again later.');
       }

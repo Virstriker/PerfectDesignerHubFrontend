@@ -1,4 +1,5 @@
 export interface Order {
+    id?: number;
     customerid: number;
     branchname: string;
     orderdate: string;
@@ -13,6 +14,8 @@ export interface getOrder extends Order{
 }
 
 export interface TopItem {
+    id?: number;
+    ordertableid?: number;
     item: string;
     style: string;
     frontneckdesign: string;
@@ -33,6 +36,8 @@ export interface TopItem {
 }
 
 export interface BottomItem {
+    id?: number;
+    ordertableid?: number;
     item: string;
     style: string;
     rubber: string;

@@ -159,9 +159,19 @@ export class OrderFormComponent implements OnInit, OnChanges {
   onItemSaved(event: { type: string; item: TopItem | BottomItem }) {
     if (this.editingItemIndex !== null) {
       if (event.type === 'top') {
-        this.order.tops[this.editingItemIndex] = event.item as TopItem;
+        const existing = this.order.tops[this.editingItemIndex];
+        this.order.tops[this.editingItemIndex] = {
+          ...(existing?.id ? { id: existing.id } : {}),
+          ...(existing?.ordertableid ? { ordertableid: existing.ordertableid } : {}),
+          ...(event.item as TopItem)
+        };
       } else {
-        this.order.bottoms[this.editingItemIndex] = event.item as BottomItem;
+        const existing = this.order.bottoms[this.editingItemIndex];
+        this.order.bottoms[this.editingItemIndex] = {
+          ...(existing?.id ? { id: existing.id } : {}),
+          ...(existing?.ordertableid ? { ordertableid: existing.ordertableid } : {}),
+          ...(event.item as BottomItem)
+        };
       }
     } else {
       if (event.type === 'top') {

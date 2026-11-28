@@ -107,6 +107,8 @@ export class AddItemDialogComponent implements OnChanges {
       if (this.itemType === 'top') {
         const topItem = this.itemData as TopItem;
         this.topForm = {
+          ...(topItem.id ? { id: topItem.id } : {}),
+          ...(topItem.ordertableid ? { ordertableid: topItem.ordertableid } : {}),
           item: topItem.item || '',
           style: topItem.style || '',
           frontneckdesign: topItem.frontneckdesign || '',
@@ -128,6 +130,8 @@ export class AddItemDialogComponent implements OnChanges {
       } else if (this.itemType === 'bottom') {
         const bottomItem = this.itemData as BottomItem;
         this.bottomForm = {
+          ...(bottomItem.id ? { id: bottomItem.id } : {}),
+          ...(bottomItem.ordertableid ? { ordertableid: bottomItem.ordertableid } : {}),
           item: bottomItem.item || '',
           style: bottomItem.style || '',
           rubber: bottomItem.rubber || '',
