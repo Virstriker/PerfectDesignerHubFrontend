@@ -19,7 +19,7 @@
       <div class="meta">
         <span *ngIf="p.phonenumber">{{ p.phonenumber }}</span>
         <span>{{ p.itemcount }} {{ p.itemcount === 1 ? 'item' : 'items' }}</span>
-        <span>{{ p.createdat | date:'medium' }}</span>
+        <span>{{ p.createdat | date:'dd/MM/yyyy, h:mm a' }}</span>
       </div>
       <div class="review">Review <svg class="i" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></div>
     </article>

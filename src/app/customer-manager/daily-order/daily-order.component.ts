@@ -374,7 +374,7 @@ export class DailyOrderComponent implements OnInit {
       return [
         nameWithPhone,
         order.orderDetail,
-        this.datePipe.transform(order.deliveryDate, 'shortDate') || '',
+        this.datePipe.transform(order.deliveryDate, 'dd/MM/yyyy') || '',
         `₹${order.orderAmount}`
       ];
     });

@@ -49,8 +49,8 @@
     <div class="order-details">
       <p><strong>Branch Name:</strong> {{order.branchname}}</p>
       <p><strong>Customer:</strong> {{order.customer}}</p>
-      <p><strong>Order Date:</strong> {{order.orderdate}}</p>
-      <p><strong>Delivery Date:</strong> {{order.deliverydate}}</p>
+      <p><strong>Order Date:</strong> {{order.orderdate | date:'dd/MM/yyyy'}}</p>
+      <p><strong>Delivery Date:</strong> {{order.deliverydate | date:'dd/MM/yyyy'}}</p>
     </div>
   </div>
 </div>

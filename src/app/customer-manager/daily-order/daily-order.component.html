@@ -120,8 +120,8 @@
           <td class="td-id">{{order.id}}</td>
           <td class="td-name" [title]="order.customerName">{{order.customerName}}</td>
           <td class="td-detail" [title]="order.orderDetail">{{order.orderDetail}}</td>
-          <td>{{order.orderDate | date:'d MMM yy'}}</td>
-          <td>{{order.deliveryDate | date:'d MMM yy'}}</td>
+          <td>{{order.orderDate | date:'dd/MM/yyyy'}}</td>
+          <td>{{order.deliveryDate | date:'dd/MM/yyyy'}}</td>
           <td class="td-amount">₹{{order.orderAmount}}</td>
           <td>
             <span class="status-badge status-{{getStatusText(order.orderState).toLowerCase()}}"
@@ -160,11 +160,11 @@
       <div class="card-meta">
         <div class="meta-item">
           <span class="meta-label">Order</span>
-          <span>{{order.orderDate | date:'d MMM yy'}}</span>
+          <span>{{order.orderDate | date:'dd/MM/yyyy'}}</span>
         </div>
         <div class="meta-item">
           <span class="meta-label">Delivery</span>
-          <span [class.overdue]="isPastOrder(order.deliveryDate)">{{order.deliveryDate | date:'d MMM yy'}}</span>
+          <span [class.overdue]="isPastOrder(order.deliveryDate)">{{order.deliveryDate | date:'dd/MM/yyyy'}}</span>
         </div>
         <div class="meta-item">
           <span class="meta-label">Amount</span>

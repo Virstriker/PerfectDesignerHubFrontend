@@ -138,10 +138,10 @@
                   <span>{{ order.branchname }}</span>
                 </span>
               </td>
-              <td>{{ order.orderdate.split('T')[0] }}</td>
+              <td>{{ order.orderdate | date:'dd/MM/yyyy' }}</td>
               <td>
                 <span [class.overdue-date]="isOverdue(order)">
-                  {{ order.deliverydate.split('T')[0] }}
+                  {{ order.deliverydate | date:'dd/MM/yyyy' }}
                 </span>
               </td>
               <td class="num price-cell">${{ order.totalprice }}</td>
@@ -194,12 +194,12 @@
             <div class="dates">
               <div>
                 <small>Ordered</small>
-                <span>{{ order.orderdate.split('T')[0] }}</span>
+                <span>{{ order.orderdate | date:'dd/MM/yyyy' }}</span>
               </div>
               <div>
                 <small>Delivery</small>
                 <span [class.overdue-date]="isOverdue(order)">
-                  {{ order.deliverydate.split('T')[0] }}
+                  {{ order.deliverydate | date:'dd/MM/yyyy' }}
                 </span>
               </div>
             </div>

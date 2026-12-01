@@ -34,7 +34,7 @@
 
   <!-- Work tables grouped by week -->
   <div class="work-tables" *ngFor="let weekGroup of getGroupedWork()">
-    <h3>Week of {{weekGroup.weekStart | date}}</h3>
+    <h3>Week of {{weekGroup.weekStart | date:'dd/MM/yyyy'}}</h3>
     <table>
       <thead>
         <tr>
@@ -49,7 +49,7 @@
         <tr *ngFor="let work of weekGroup.work" [ngStyle]="{'background-color': isDebit(work.workAmount) ? 'red' : isCredit(work.workAmount) ? 'green' : 'grey'}">
           <td>{{work.id}}</td>
           <td>{{work.name}}</td>
-          <td>{{work.workDate | date}}</td>
+          <td>{{work.workDate | date:'dd/MM/yyyy'}}</td>
           <td>{{work.workDetail}}</td>
           <td>
             ₹{{work.workAmount}}

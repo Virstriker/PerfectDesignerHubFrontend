@@ -157,6 +157,16 @@ export class DailyWorkComponent implements OnInit {
     }
   }
 
+  private formatDateDDMMYYYY(dateVal: any): string {
+    if (!dateVal) return '';
+    const d = new Date(dateVal);
+    if (isNaN(d.getTime())) return String(dateVal);
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}/${month}/${year}`;
+  }
+
   downloadPDF() {
     if (!this.selectedEmployee || this.workEntries.length === 0) {
       alert('Please select an employee and ensure there is work data to download.');
@@ -181,7 +191,7 @@ export class DailyWorkComponent implements OnInit {
     const tableData = this.workEntries.map(work => [
       work.id.toString(),
       work.name,
-      new Date(work.workDate).toLocaleDateString(),
+      this.formatDateDDMMYYYY(work.workDate),
       work.workDetail,
       `₹${work.workAmount}`
     ]);
