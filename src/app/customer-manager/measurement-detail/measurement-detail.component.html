@@ -18,40 +18,67 @@
         </div>
       </div>
 
-      <!-- Quick Category Switcher Pills when inside a category -->
-      <div class="category-tabs" *ngIf="selectedCategory !== null">
+      <div class="topbar-actions">
+        <!-- Quick Category Switcher Pills when inside a category -->
+        <div class="category-tabs" *ngIf="selectedCategory !== null">
+          <button
+            type="button"
+            class="cat-tab"
+            [class.active]="selectedCategory === 'blouse'"
+            (click)="selectCategory('blouse')"
+          >
+            <i class="fa-solid fa-shirt"></i> Blouse
+          </button>
+          <button
+            type="button"
+            class="cat-tab"
+            [class.active]="selectedCategory === 'dress'"
+            (click)="selectCategory('dress')"
+          >
+            <i class="fa-solid fa-person-dress"></i> Dress
+          </button>
+          <button
+            type="button"
+            class="cat-tab"
+            [class.active]="selectedCategory === 'pant'"
+            (click)="selectCategory('pant')"
+          >
+            <i class="fa-solid fa-person"></i> Pant
+          </button>
+          <button
+            type="button"
+            class="cat-tab"
+            [class.active]="selectedCategory === 'chaniye'"
+            (click)="selectCategory('chaniye')"
+          >
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Chaniye
+          </button>
+        </div>
+
+        <!-- Voice Mode Toggle Button -->
         <button
+          *ngIf="voiceModeEnabled"
           type="button"
-          class="cat-tab"
-          [class.active]="selectedCategory === 'blouse'"
-          (click)="selectCategory('blouse')"
+          class="voice-mode-btn"
+          [class.active]="voiceActive || voicePendingCategory"
+          [class.unsupported]="!voiceService.isSupported"
+          [disabled]="!voiceService.isSupported"
+          (click)="toggleVoiceMode()"
+          [title]="voiceService.isSupported ? (voiceActive ? 'Stop Voice Mode' : 'Start Hands-Free Voice Mode') : 'Voice Mode requires Chrome or Edge browser'"
         >
-          <i class="fa-solid fa-shirt"></i> Blouse
+          <i class="fa-solid" [ngClass]="voiceActive ? 'fa-microphone-lines' : 'fa-microphone'"></i>
+          <span>{{ voiceActive ? 'Voice On' : (voicePendingCategory ? 'Pick Category...' : 'Voice Mode') }}</span>
         </button>
-        <button
-          type="button"
-          class="cat-tab"
-          [class.active]="selectedCategory === 'dress'"
-          (click)="selectCategory('dress')"
+
+        <span
+          *ngIf="voiceModeEnabled && aiServerConfigured && aiRateLimit && aiRateLimit.remainingRequests !== null"
+          class="voice-quota-pill"
+          [class.quota-low]="aiRateLimit.remainingRequests < 100"
+          [class.quota-critical]="aiRateLimit.remainingRequests < 20"
+          [title]="'Daily ' + aiProviderLabel + ' AI requests remaining' + (aiRateLimit.resetRequests ? ' (resets in ' + aiRateLimit.resetRequests + ')' : '')"
         >
-          <i class="fa-solid fa-person-dress"></i> Dress
-        </button>
-        <button
-          type="button"
-          class="cat-tab"
-          [class.active]="selectedCategory === 'pant'"
-          (click)="selectCategory('pant')"
-        >
-          <i class="fa-solid fa-person"></i> Pant
-        </button>
-        <button
-          type="button"
-          class="cat-tab"
-          [class.active]="selectedCategory === 'chaniye'"
-          (click)="selectCategory('chaniye')"
-        >
-          <i class="fa-solid fa-wand-magic-sparkles"></i> Chaniye
-        </button>
+          {{ aiRateLimit.remainingRequests }}{{ aiRateLimit.limitRequests !== null ? ' / ' + aiRateLimit.limitRequests : '' }} left
+        </span>
       </div>
     </div>
   </header>
@@ -86,6 +113,19 @@
 
     <!-- ================= VIEW 1: 4 Category Options ================= -->
     <section class="category-selection-view" *ngIf="selectedCategory === null">
+      <div class="voice-pending-banner" *ngIf="voicePendingCategory">
+        <div class="voice-pending-left">
+          <span class="voice-pulse-dot"></span>
+          <div>
+            <strong>Voice Mode Ready</strong>
+            <p>Tap Blouse, Dress, Pant, or Chaniye below to start hands-free voice measurements.</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline voice-cancel-btn" (click)="toggleVoiceMode()">
+          Cancel
+        </button>
+      </div>
+
       <div class="category-cards-grid">
         <!-- 1. Blouse -->
         <button type="button" class="category-option-card" (click)="selectCategory('blouse')">
@@ -187,6 +227,99 @@
 
         <!-- Wizard Card Body (Single Measurement Input) -->
         <div class="wizard-card-body">
+          <!-- Voice Control Panel (Shown when Voice Mode is Active) -->
+          <div class="voice-panel" *ngIf="voiceActive" [ngClass]="'state-' + voiceState.toLowerCase()">
+            <div class="voice-panel-top">
+              <div class="voice-status-group">
+                <span class="voice-pulse-dot" *ngIf="voiceState === 'LISTENING_VALUE' || voiceState === 'AWAITING_CONFIRM'"></span>
+                <i class="fa-solid fa-volume-high voice-icon-speaking" *ngIf="voiceState === 'SPEAKING_PROMPT'"></i>
+                <i class="fa-solid fa-wand-magic-sparkles voice-icon-ai" *ngIf="voiceState === 'INTERPRETING_AI'"></i>
+                <i class="fa-solid fa-pause" *ngIf="voiceState === 'PAUSED'"></i>
+                <i class="fa-solid fa-triangle-exclamation" *ngIf="voiceState === 'ERROR'"></i>
+                <span class="voice-status-text">{{ voiceStatusMessage || 'Voice Mode Active' }}</span>
+              </div>
+
+              <div class="voice-ai-badges">
+                <span class="voice-ai-badge" [class.ai-on]="aiServerConfigured" title="Model-agnostic AI fallback status">
+                  {{ aiServerConfigured ? ('Hybrid AI (' + aiProviderLabel + ')') : 'Local Voice' }}
+                </span>
+                <span
+                  *ngIf="aiServerConfigured && aiRateLimit && aiRateLimit.remainingRequests !== null"
+                  class="voice-quota-pill"
+                  [class.quota-low]="aiRateLimit.remainingRequests < 100"
+                  [class.quota-critical]="aiRateLimit.remainingRequests < 20"
+                  [title]="'Daily ' + aiProviderLabel + ' requests left' + (aiRateLimit.resetRequests ? ' (resets in ' + aiRateLimit.resetRequests + ')' : '')"
+                >
+                  {{ aiRateLimit.remainingRequests }}{{ aiRateLimit.limitRequests !== null ? ' / ' + aiRateLimit.limitRequests : '' }} left
+                </span>
+              </div>
+            </div>
+
+            <div class="voice-mic-meter-row" *ngIf="voiceSttMode === 'whisper' && voiceMicOpen">
+              <span class="voice-meter-label">Mic</span>
+              <div class="voice-meter-track">
+                <div class="voice-meter-fill" [style.width.%]="voiceMicLevel"></div>
+              </div>
+              <span class="voice-meter-val" *ngIf="voiceSttRateLimit && voiceSttRateLimit.remainingRequests !== null">
+                STT: {{ voiceSttRateLimit.remainingRequests }}/{{ voiceSttRateLimit.limitRequests }}
+              </span>
+            </div>
+
+            <div class="voice-transcript-row" *ngIf="voiceTranscript || voiceErrorMessage">
+              <span class="voice-transcript-pill" *ngIf="voiceTranscript && !voiceErrorMessage">
+                <i class="fa-solid fa-ear-listen"></i> Heard: "{{ voiceTranscript }}"
+              </span>
+              <span class="voice-error-pill" *ngIf="voiceErrorMessage">
+                {{ voiceErrorMessage }}
+              </span>
+            </div>
+
+            <div class="voice-awaiting-hint" *ngIf="voiceState === 'AWAITING_CONFIRM' && currentMeasurementValue">
+              <i class="fa-solid fa-check-double"></i>
+              Say <strong>"OK"</strong> to move next, or say <strong>another number</strong> to replace <strong>{{ currentMeasurementValue }} in</strong>
+            </div>
+
+            <div class="voice-panel-actions">
+              <button
+                type="button"
+                class="voice-mini-btn confirm"
+                *ngIf="currentMeasurementValue"
+                (click)="confirmVoiceStepManually()"
+                title="Confirm value and move to next measurement"
+              >
+                <i class="fa-solid fa-check"></i> Confirm (OK)
+              </button>
+              <button type="button" class="voice-mini-btn" (click)="promptCurrentStepVoice()" title="Repeat measurement name">
+                <i class="fa-solid fa-rotate-right"></i> Repeat
+              </button>
+              <button type="button" class="voice-mini-btn" (click)="togglePauseVoice()" title="Pause or resume listening">
+                <i class="fa-solid" [ngClass]="voiceState === 'PAUSED' || voiceState === 'ERROR' ? 'fa-play' : 'fa-pause'"></i>
+                {{ voiceState === 'PAUSED' || voiceState === 'ERROR' ? 'Resume' : 'Pause' }}
+              </button>
+              <button
+                type="button"
+                class="voice-mini-btn"
+                *ngIf="voiceService.hasWhisperSupport && voiceService.hasBrowserSttSupport"
+                (click)="toggleVoiceSttMode()"
+                title="Switch speech engine between Groq Whisper AI and Browser Mic"
+              >
+                <i class="fa-solid fa-wave-square"></i> {{ voiceSttMode === 'whisper' ? 'Whisper AI' : 'Browser Mic' }}
+              </button>
+              <button
+                type="button"
+                class="voice-mini-btn"
+                *ngIf="voiceSttMode === 'browser'"
+                (click)="toggleVoiceLanguage()"
+                title="Switch speech recognition accent"
+              >
+                <i class="fa-solid fa-language"></i> {{ voiceLanguage }}
+              </button>
+              <button type="button" class="voice-mini-btn stop" (click)="stopVoiceMode()" title="Stop Voice Mode">
+                <i class="fa-solid fa-stop"></i> Stop
+              </button>
+            </div>
+          </div>
+
           <div class="measurement-input-wrapper">
             <div class="input-icon-left">
               <i class="fa-solid fa-ruler-combined"></i>
