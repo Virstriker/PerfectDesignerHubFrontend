@@ -208,7 +208,7 @@ export class OrderServiceService {
   }
 
   generatePdf(data:any): void {
-
+    const pdfWindow = this.openPdfWindowForIOS();
     const headers = new HttpHeaders({
       'Content-Type': 'application/json'
     });
@@ -216,18 +216,15 @@ export class OrderServiceService {
     this.http.post(url, data, { headers, responseType: 'arraybuffer' })
       .subscribe(response => {
         const blob = new Blob([response], { type: 'application/pdf' });
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = data.name;
-        a.click();
-        window.URL.revokeObjectURL(url);
+        this.openPdf(blob, data.name, pdfWindow);
       }, error => {
+        pdfWindow?.close();
         console.error('Error generating PDF:', error);
+        alert('Unable to generate the PDF. Please try again.');
       });
   }
   generateReadyMeasurmentPdf(data:any): void {
-
+    const pdfWindow = this.openPdfWindowForIOS();
     const headers = new HttpHeaders({
       'Content-Type': 'application/json'
     });
@@ -235,14 +232,11 @@ export class OrderServiceService {
     this.http.post(url, data, { headers, responseType: 'arraybuffer' })
       .subscribe(response => {
         const blob = new Blob([response], { type: 'application/pdf' });
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = data.customerName+"-"+data.id;
-        a.click();
-        window.URL.revokeObjectURL(url);
+        this.openPdf(blob, `${data.customerName}-${data.id}.pdf`, pdfWindow);
       }, error => {
+        pdfWindow?.close();
         console.error('Error generating PDF:', error);
+        alert('Unable to generate the PDF. Please try again.');
       });
   }
 
@@ -261,19 +255,44 @@ export class OrderServiceService {
   }
 
   downloadPdf(orderId: number): void {
+    const pdfWindow = this.openPdfWindowForIOS();
     this.generatePdfForOrder(orderId).subscribe(
       (response: Blob) => {
         const blob = new Blob([response], { type: 'application/pdf' });
-        const url = window.URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `order_${orderId}.pdf`;
-        a.click();
-        window.URL.revokeObjectURL(url);
+        this.openPdf(blob, `order_${orderId}.pdf`, pdfWindow);
       },
       error => {
+        pdfWindow?.close();
         console.error('Error downloading PDF:', error);
+        alert('Unable to download the PDF. Please try again.');
       }
     );
+  }
+
+  private openPdfWindowForIOS(): Window | null {
+    if (typeof navigator === 'undefined') {
+      return null;
+    }
+
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+      || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return isIOS ? window.open('', '_blank') : null;
+  }
+
+  private openPdf(blob: Blob, filename: string, pdfWindow: Window | null): void {
+    const objectUrl = window.URL.createObjectURL(blob);
+    if (pdfWindow && !pdfWindow.closed) {
+      pdfWindow.location.href = objectUrl;
+      window.setTimeout(() => window.URL.revokeObjectURL(objectUrl), 5 * 60 * 1000);
+      return;
+    }
+
+    const anchor = document.createElement('a');
+    anchor.href = objectUrl;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => window.URL.revokeObjectURL(objectUrl), 1000);
   }
 }
