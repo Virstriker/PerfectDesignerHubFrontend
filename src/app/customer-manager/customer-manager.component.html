@@ -4,17 +4,12 @@
   <footer class="backup-status-bar" *ngIf="backupStatusLoaded" [title]="lastBackupTooltip">
     <i
       class="bi"
-      [ngClass]="{
-        'bi-arrow-clockwise spin': backupInProgress,
-        'bi-cloud-check': !backupInProgress && lastBackupAt,
-        'bi-cloud': !backupInProgress && !lastBackupAt
-      }"
+      [ngClass]="lastBackupAt ? 'bi-cloud-check' : 'bi-cloud'"
     ></i>
-    <span *ngIf="backupInProgress">Backup in progress...</span>
-    <span *ngIf="!backupInProgress && lastBackupAt">
+    <span *ngIf="lastBackupAt">
       Last backup: {{ lastBackupAt | date:'dd/MM/yyyy, h:mm a' }}
     </span>
-    <span *ngIf="!backupInProgress && !lastBackupAt">
+    <span *ngIf="!lastBackupAt">
       Last backup: Not yet uploaded
     </span>
     <button

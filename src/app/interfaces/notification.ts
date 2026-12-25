@@ -33,6 +33,15 @@ export interface NotificationCounts {
   total: number;
 }
 
+export interface LastBackupInfo {
+  completed_at: string;
+  drive_folder_name?: string;
+  drive_file_name?: string;
+  table_count?: number;
+  row_count?: number;
+  size_bytes?: number;
+}
+
 export interface NotificationPayload {
   today: string;
   pastDue: DeliveryNotificationItem[];
@@ -41,4 +50,5 @@ export interface NotificationPayload {
   thisWeek: DeliveryNotificationItem[];
   pendingApprovals: PendingApprovalNotificationItem[];
   counts: NotificationCounts;
+  lastBackup?: LastBackupInfo | null;
 }
