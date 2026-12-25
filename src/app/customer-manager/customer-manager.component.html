@@ -1,4 +1,31 @@
 <app-nav-bar></app-nav-bar>
 <div class="page-content">
   <router-outlet></router-outlet>
+  <footer class="backup-status-bar" *ngIf="backupStatusLoaded" [title]="lastBackupTooltip">
+    <i
+      class="bi"
+      [ngClass]="{
+        'bi-arrow-clockwise spin': backupInProgress,
+        'bi-cloud-check': !backupInProgress && lastBackupAt,
+        'bi-cloud': !backupInProgress && !lastBackupAt
+      }"
+    ></i>
+    <span *ngIf="backupInProgress">Backup in progress...</span>
+    <span *ngIf="!backupInProgress && lastBackupAt">
+      Last backup: {{ lastBackupAt | date:'dd/MM/yyyy, h:mm a' }}
+    </span>
+    <span *ngIf="!backupInProgress && !lastBackupAt">
+      Last backup: Not yet uploaded
+    </span>
+    <button
+      type="button"
+      class="backup-refresh-btn"
+      (click)="loadBackupStatus()"
+      [disabled]="backupLoading"
+      title="Refresh backup status"
+      aria-label="Refresh backup status"
+    >
+      <i class="bi bi-arrow-clockwise" [class.spin]="backupLoading"></i>
+    </button>
+  </footer>
 </div>

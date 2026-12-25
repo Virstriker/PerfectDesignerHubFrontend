@@ -11,9 +11,68 @@
   flex-direction: column;
 }
 
+.backup-status-bar {
+  margin-top: auto;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 12px;
+  color: #718096;
+  background: transparent;
+  border-top: 1px solid #edf2f7;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.backup-status-bar .bi-cloud-check {
+  color: #38a169;
+  font-size: 13px;
+}
+
+.backup-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #a0aec0;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.backup-refresh-btn:hover:not(:disabled) {
+  color: #4a5568;
+  background-color: #edf2f7;
+}
+
+.backup-refresh-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.spin {
+  animation: backup-spin 0.8s linear infinite;
+}
+
+@keyframes backup-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 @media (max-width: 768px) {
   .page-content {
     padding-top: 52px;
     padding-bottom: calc(62px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .backup-status-bar {
+    justify-content: center;
+    padding: 8px 12px;
   }
 }
