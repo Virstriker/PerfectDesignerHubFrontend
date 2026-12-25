@@ -136,7 +136,7 @@
             <div class="card-head-row">
               <h3>Blouse</h3>
               <span class="filled-badge" [class.has-data]="getFilledCount('blouse') > 0">
-                {{ getFilledCount('blouse') }} / 18 filled
+                {{ getFilledCount('blouse') }} / {{ blouseSteps.length }} filled
               </span>
             </div>
           </div>
@@ -152,7 +152,7 @@
             <div class="card-head-row">
               <h3>Dress</h3>
               <span class="filled-badge" [class.has-data]="getFilledCount('dress') > 0">
-                {{ getFilledCount('dress') }} / 20 filled
+                {{ getFilledCount('dress') }} / {{ dressSteps.length }} filled
               </span>
             </div>
           </div>
@@ -168,7 +168,7 @@
             <div class="card-head-row">
               <h3>Pant</h3>
               <span class="filled-badge" [class.has-data]="getFilledCount('pant') > 0">
-                {{ getFilledCount('pant') }} / 8 filled
+                {{ getFilledCount('pant') }} / {{ pantSteps.length }} filled
               </span>
             </div>
           </div>
@@ -184,7 +184,7 @@
             <div class="card-head-row">
               <h3>Chaniye</h3>
               <span class="filled-badge" [class.has-data]="getFilledCount('chaniye') > 0">
-                {{ getFilledCount('chaniye') }} / 3 filled
+                {{ getFilledCount('chaniye') }} / {{ chaniyeSteps.length }} filled
               </span>
             </div>
           </div>

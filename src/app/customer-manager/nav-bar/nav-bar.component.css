@@ -104,6 +104,12 @@
     color: white;
   }
 
+  .mobile-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
   .mobile-logout-btn {
     display: flex;
     align-items: center;

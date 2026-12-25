@@ -10,6 +10,7 @@
       <a routerLink="/customer-manager/measurement">Measurement</a>
       <a routerLink="/customer-manager/daily-order">DailyOrder</a>
       <a routerLink="/customer-manager/daily-work">DailyWork</a>
+      <app-notification-bell></app-notification-bell>
       <a (click)="logout()" class="logout-link">Logout</a>
     </div>
   </div>
@@ -18,9 +19,12 @@
 <!-- Mobile Top Bar -->
 <div class="mobile-topbar">
   <span class="mobile-logo">Perfect</span>
-  <button (click)="logout()" class="mobile-logout-btn">
-    <i class="bi bi-box-arrow-right"></i> Logout
-  </button>
+  <div class="mobile-actions">
+    <app-notification-bell></app-notification-bell>
+    <button (click)="logout()" class="mobile-logout-btn">
+      <i class="bi bi-box-arrow-right"></i> Logout
+    </button>
+  </div>
 </div>
 
 <!-- Mobile Bottom Nav -->

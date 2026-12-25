@@ -1,0 +1,263 @@
+<div class="bell-wrapper">
+  <button
+    type="button"
+    class="bell-btn"
+    [class.is-open]="isOpen"
+    (click)="togglePanel($event)"
+    aria-label="Notifications"
+    [attr.aria-expanded]="isOpen"
+    aria-haspopup="true"
+  >
+    <i class="bi bi-bell-fill"></i>
+    <span class="bell-badge" *ngIf="counts.urgent > 0">{{ urgentBadgeText }}</span>
+    <span class="bell-dot" *ngIf="counts.urgent === 0 && counts.upcoming > 0"></span>
+  </button>
+
+  <div class="notif-backdrop" *ngIf="isOpen" (click)="closePanel()"></div>
+
+  <div class="notif-panel" *ngIf="isOpen" role="dialog" aria-label="Notifications panel">
+    <!-- Header -->
+    <div class="notif-header">
+      <div class="notif-title-group">
+        <h3>Notifications</h3>
+        <span class="notif-total-pill" *ngIf="counts.total > 0">{{ counts.total }}</span>
+      </div>
+      <div class="notif-header-actions">
+        <button
+          type="button"
+          class="icon-action"
+          (click)="refreshNow($event)"
+          [disabled]="loading"
+          title="Refresh notifications"
+          aria-label="Refresh notifications"
+        >
+          <i class="bi bi-arrow-clockwise" [class.spin]="loading"></i>
+        </button>
+        <button
+          type="button"
+          class="icon-action"
+          (click)="closePanel()"
+          title="Close"
+          aria-label="Close notifications"
+        >
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="notif-tabs" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        class="notif-tab"
+        [class.active]="activeTab === 'all'"
+        [attr.aria-selected]="activeTab === 'all'"
+        (click)="setTab('all')"
+      >
+        <span>All</span>
+        <span class="tab-count" *ngIf="counts.total > 0">{{ counts.total }}</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="notif-tab"
+        [class.active]="activeTab === 'due'"
+        [attr.aria-selected]="activeTab === 'due'"
+        (click)="setTab('due')"
+      >
+        <span>Due</span>
+        <span class="tab-count tab-count-urgent" *ngIf="dueCount > 0">{{ dueCount }}</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="notif-tab"
+        [class.active]="activeTab === 'upcoming'"
+        [attr.aria-selected]="activeTab === 'upcoming'"
+        (click)="setTab('upcoming')"
+      >
+        <span>Upcoming</span>
+        <span class="tab-count" *ngIf="counts.upcoming > 0">{{ counts.upcoming }}</span>
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="notif-tab"
+        [class.active]="activeTab === 'approvals'"
+        [attr.aria-selected]="activeTab === 'approvals'"
+        (click)="setTab('approvals')"
+      >
+        <span>Approvals</span>
+        <span class="tab-count tab-count-amber" *ngIf="counts.pendingApprovals > 0">{{ counts.pendingApprovals }}</span>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="notif-body">
+      <div class="notif-error" *ngIf="error">
+        <span>{{ error }}</span>
+        <button type="button" (click)="refreshNow($event)">Retry</button>
+      </div>
+
+      <div class="notif-loading" *ngIf="loading && !data">
+        <i class="bi bi-arrow-clockwise spin"></i>
+        <span>Loading notifications...</span>
+      </div>
+
+      <!-- Pending Approvals -->
+      <section class="notif-section" *ngIf="showApprovalsSection">
+        <div class="section-header section-amber">
+          <span>Pending Approvals</span>
+          <span class="section-count">{{ data!.pendingApprovals.length }}</span>
+        </div>
+        <button
+          type="button"
+          class="notif-item item-approval"
+          *ngFor="let p of data!.pendingApprovals"
+          (click)="goToApproval(p.id)"
+        >
+          <div class="item-top">
+            <span class="item-id">Request #{{ p.id }}</span>
+            <span class="item-badge badge-approval">Approval</span>
+          </div>
+          <div class="item-customer">{{ p.customer }}</div>
+          <div class="item-meta">
+            <span>{{ p.itemcount }} {{ p.itemcount === 1 ? 'item' : 'items' }}</span>
+            <span class="meta-dot">&bull;</span>
+            <span>{{ p.createdat | date:'dd/MM/yyyy, h:mm a' }}</span>
+          </div>
+        </button>
+      </section>
+
+      <!-- Past Due -->
+      <section class="notif-section" *ngIf="showPastDueSection">
+        <div class="section-header section-red">
+          <span>Past Due</span>
+          <span class="section-count">{{ data!.pastDue.length }}</span>
+        </div>
+        <button
+          type="button"
+          class="notif-item item-overdue"
+          *ngFor="let o of data!.pastDue"
+          (click)="goToOrder(o.id)"
+        >
+          <div class="item-top">
+            <span class="item-id">Order #{{ o.id }}</span>
+            <span class="item-badge badge-overdue">{{ getDaysLabel(o.days_diff) }}</span>
+          </div>
+          <div class="item-customer">{{ o.customer }}</div>
+          <div class="item-meta">
+            <span>{{ formatDeliveryDate(o) }}</span>
+            <span class="meta-dot" *ngIf="o.branchname">&bull;</span>
+            <span *ngIf="o.branchname">{{ o.branchname }}</span>
+            <span class="status-pill" [ngClass]="getOrderStatusClass(o.orderstatus)">
+              {{ getOrderStatusLabel(o.orderstatus) }}
+            </span>
+          </div>
+        </button>
+      </section>
+
+      <!-- Due Today -->
+      <section class="notif-section" *ngIf="showDueTodaySection">
+        <div class="section-header section-orange">
+          <span>Due Today</span>
+          <span class="section-count">{{ data!.dueToday.length }}</span>
+        </div>
+        <button
+          type="button"
+          class="notif-item item-today"
+          *ngFor="let o of data!.dueToday"
+          (click)="goToOrder(o.id)"
+        >
+          <div class="item-top">
+            <span class="item-id">Order #{{ o.id }}</span>
+            <span class="item-badge badge-today">{{ getDaysLabel(o.days_diff) }}</span>
+          </div>
+          <div class="item-customer">{{ o.customer }}</div>
+          <div class="item-meta">
+            <span>{{ formatDeliveryDate(o) }}</span>
+            <span class="meta-dot" *ngIf="o.branchname">&bull;</span>
+            <span *ngIf="o.branchname">{{ o.branchname }}</span>
+            <span class="status-pill" [ngClass]="getOrderStatusClass(o.orderstatus)">
+              {{ getOrderStatusLabel(o.orderstatus) }}
+            </span>
+          </div>
+        </button>
+      </section>
+
+      <!-- Tomorrow -->
+      <section class="notif-section" *ngIf="showTomorrowSection">
+        <div class="section-header section-blue">
+          <span>Tomorrow</span>
+          <span class="section-count">{{ data!.tomorrow.length }}</span>
+        </div>
+        <button
+          type="button"
+          class="notif-item item-tomorrow"
+          *ngFor="let o of data!.tomorrow"
+          (click)="goToOrder(o.id)"
+        >
+          <div class="item-top">
+            <span class="item-id">Order #{{ o.id }}</span>
+            <span class="item-badge badge-tomorrow">{{ getDaysLabel(o.days_diff) }}</span>
+          </div>
+          <div class="item-customer">{{ o.customer }}</div>
+          <div class="item-meta">
+            <span>{{ formatDeliveryDate(o) }}</span>
+            <span class="meta-dot" *ngIf="o.branchname">&bull;</span>
+            <span *ngIf="o.branchname">{{ o.branchname }}</span>
+            <span class="status-pill" [ngClass]="getOrderStatusClass(o.orderstatus)">
+              {{ getOrderStatusLabel(o.orderstatus) }}
+            </span>
+          </div>
+        </button>
+      </section>
+
+      <!-- This Week -->
+      <section class="notif-section" *ngIf="showThisWeekSection">
+        <div class="section-header section-slate">
+          <span>This Week (Next 7 Days)</span>
+          <span class="section-count">{{ data!.thisWeek.length }}</span>
+        </div>
+        <button
+          type="button"
+          class="notif-item item-week"
+          *ngFor="let o of data!.thisWeek"
+          (click)="goToOrder(o.id)"
+        >
+          <div class="item-top">
+            <span class="item-id">Order #{{ o.id }}</span>
+            <span class="item-badge badge-week">{{ getDaysLabel(o.days_diff) }}</span>
+          </div>
+          <div class="item-customer">{{ o.customer }}</div>
+          <div class="item-meta">
+            <span>{{ formatDeliveryDate(o) }}</span>
+            <span class="meta-dot" *ngIf="o.branchname">&bull;</span>
+            <span *ngIf="o.branchname">{{ o.branchname }}</span>
+            <span class="status-pill" [ngClass]="getOrderStatusClass(o.orderstatus)">
+              {{ getOrderStatusLabel(o.orderstatus) }}
+            </span>
+          </div>
+        </button>
+      </section>
+
+      <!-- Empty State -->
+      <div class="notif-empty" *ngIf="!loading && !hasVisibleItems">
+        <i class="bi bi-check-circle"></i>
+        <strong>{{ emptyTitle }}</strong>
+        <p>{{ emptySubtitle }}</p>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="notif-footer">
+      <button type="button" class="footer-link" (click)="goToAllOrders()">
+        <i class="bi bi-bag"></i> All Orders
+      </button>
+      <button type="button" class="footer-link" (click)="goToAllApprovals()">
+        <i class="bi bi-patch-check"></i> Approvals
+      </button>
+    </div>
+  </div>
+</div>

@@ -37,6 +37,7 @@ export interface Measurements {
   backneckdeep?: string;
   apexpointlength?: string;
   blouselength?: string;
+  blousebacklength?: string;
   neckround?: string;
   sholder?: string;
   sholderslope?: string;
@@ -44,6 +45,7 @@ export interface Measurements {
   acrossback?: string;
   chest?: string;
   bust?: string;
+  bustround?: string;
   weist?: string;
   armholdleft?: string;
   armholdright?: string;
@@ -51,11 +53,14 @@ export interface Measurements {
   bicepright?: string;
   sleevelength?: string;
   mori?: string;
+  morileft?: string;
+  moriright?: string;
 
   // Dress measurements (stored separately from Blouse)
   dressfrontneckdeep?: string;
   dressbackneckdeep?: string;
   dressapexpointlength?: string;
+  dressweistpoint?: string;
   sidecutlength?: string;
   dresslength?: string;
   dressneckround?: string;
@@ -73,6 +78,8 @@ export interface Measurements {
   dressbicepright?: string;
   dresssleevelength?: string;
   dressmori?: string;
+  dressmorileft?: string;
+  dressmoriright?: string;
 
   // Legacy / Misc
   heap?: string;
@@ -133,6 +140,7 @@ export class MeasurementDetailComponent implements OnInit, OnDestroy {
     backneckdeep: '',
     apexpointlength: '',
     blouselength: '',
+    blousebacklength: '',
     neckround: '',
     sholder: '',
     sholderslope: '',
@@ -140,6 +148,7 @@ export class MeasurementDetailComponent implements OnInit, OnDestroy {
     acrossback: '',
     chest: '',
     bust: '',
+    bustround: '',
     weist: '',
     armholdleft: '',
     armholdright: '',
@@ -147,10 +156,13 @@ export class MeasurementDetailComponent implements OnInit, OnDestroy {
     bicepright: '',
     sleevelength: '',
     mori: '',
+    morileft: '',
+    moriright: '',
     // Dress
     dressfrontneckdeep: '',
     dressbackneckdeep: '',
     dressapexpointlength: '',
+    dressweistpoint: '',
     sidecutlength: '',
     dresslength: '',
     dressneckround: '',
@@ -168,6 +180,8 @@ export class MeasurementDetailComponent implements OnInit, OnDestroy {
     dressbicepright: '',
     dresssleevelength: '',
     dressmori: '',
+    dressmorileft: '',
+    dressmoriright: '',
     // Legacy
     heap: '',
     onepiecelength: '',
@@ -209,47 +223,51 @@ export class MeasurementDetailComponent implements OnInit, OnDestroy {
 
   // Step definitions for each category
   readonly blouseSteps: MeasurementStep[] = [
-    { index: 1, key: 'frontneckdeep', label: 'Front Neck Deep', placeholder: 'e.g. 7', hint: 'Distance from shoulder seam down to front neck point' },
-    { index: 2, key: 'backneckdeep', label: 'Back Neck Deep', placeholder: 'e.g. 9', hint: 'Distance from shoulder seam down to back neck point' },
-    { index: 3, key: 'apexpointlength', label: 'Apex Point Length', placeholder: 'e.g. 10', hint: 'Distance from high shoulder down to bust apex point' },
-    { index: 4, key: 'blouselength', label: 'Blouse Length', placeholder: 'e.g. 14.5', hint: 'Total length of blouse from shoulder to bottom hem' },
-    { index: 5, key: 'neckround', label: 'Neck Round', placeholder: 'e.g. 15', hint: 'Circumference around the base of the neck' },
-    { index: 6, key: 'sholder', label: 'Shoulder', placeholder: 'e.g. 14', hint: 'Shoulder bone to shoulder bone width across back' },
-    { index: 7, key: 'sholderslope', label: 'Shoulder Slope', placeholder: 'e.g. 1.5', hint: 'Shoulder slant drop from collar to shoulder point' },
-    { index: 8, key: 'acrossfront', label: 'Across Front', placeholder: 'e.g. 12.5', hint: 'Front width between armhole creases' },
-    { index: 9, key: 'acrossback', label: 'Across Back', placeholder: 'e.g. 13.5', hint: 'Back width between armhole creases' },
+    { index: 1, key: 'sholder', label: 'Shoulder', placeholder: 'e.g. 14', hint: 'Shoulder bone to shoulder bone width across back' },
+    { index: 2, key: 'acrossfront', label: 'Across Front', placeholder: 'e.g. 12.5', hint: 'Front width between armhole creases' },
+    { index: 3, key: 'acrossback', label: 'Across Back', placeholder: 'e.g. 13.5', hint: 'Back width between armhole creases' },
+    { index: 4, key: 'neckround', label: 'Neck Round', placeholder: 'e.g. 15', hint: 'Circumference around the base of the neck' },
+    { index: 5, key: 'sholderslope', label: 'Shoulder Slope', placeholder: 'e.g. 1.5', hint: 'Shoulder slant drop from collar to shoulder point' },
+    { index: 6, key: 'frontneckdeep', label: 'Front Neck Deep', placeholder: 'e.g. 7', hint: 'Distance from shoulder seam down to front neck point' },
+    { index: 7, key: 'apexpointlength', label: 'Apex Point', placeholder: 'e.g. 10', hint: 'Distance from high shoulder down to bust apex point' },
+    { index: 8, key: 'bustround', label: 'Bust Round', placeholder: 'e.g. 36', hint: 'Circumference around the bust round' },
+    { index: 9, key: 'blouselength', label: 'Blouse Length', placeholder: 'e.g. 14.5', hint: 'Total length of blouse from shoulder to bottom hem' },
     { index: 10, key: 'chest', label: 'Chest', placeholder: 'e.g. 36', hint: 'Upper chest circumference around armpits' },
     { index: 11, key: 'bust', label: 'Bust', placeholder: 'e.g. 38', hint: 'Fullest circumference around the bust point' },
     { index: 12, key: 'weist', label: 'Waist', placeholder: 'e.g. 32', hint: 'Circumference at the blouse bottom waistline' },
-    { index: 13, key: 'armholdleft', label: 'Armhole Left', placeholder: 'e.g. 16', hint: 'Armhole circumference of left arm' },
-    { index: 14, key: 'armholdright', label: 'Armhole Right', placeholder: 'e.g. 16', hint: 'Armhole circumference of right arm' },
-    { index: 15, key: 'bicepleft', label: 'Bicep Left', placeholder: 'e.g. 12', hint: 'Bicep circumference of left arm' },
-    { index: 16, key: 'bicepright', label: 'Bicep Right', placeholder: 'e.g. 12', hint: 'Bicep circumference of right arm' },
-    { index: 17, key: 'sleevelength', label: 'Sleeve Length', placeholder: 'e.g. 10', hint: 'Length from shoulder edge to sleeve hem' },
-    { index: 18, key: 'mori', label: 'Mori', placeholder: 'e.g. 11', hint: 'Sleeve opening circumference (wrist/arm round)' }
+    { index: 13, key: 'blousebacklength', label: 'Blouse Back Length', placeholder: 'e.g. 14.5', hint: 'Back length of blouse from shoulder to bottom hem' },
+    { index: 14, key: 'backneckdeep', label: 'Blouse Back Neck Deep', placeholder: 'e.g. 9', hint: 'Distance from shoulder seam down to back neck point' },
+    { index: 15, key: 'armholdleft', label: 'Armhole Left', placeholder: 'e.g. 16', hint: 'Armhole circumference of left arm' },
+    { index: 16, key: 'bicepleft', label: 'Bicep Left', placeholder: 'e.g. 12', hint: 'Bicep circumference of left arm' },
+    { index: 17, key: 'morileft', label: 'Mori Left', placeholder: 'e.g. 11', hint: 'Left sleeve opening circumference (wrist/arm round)' },
+    { index: 18, key: 'armholdright', label: 'Armhole Right', placeholder: 'e.g. 16', hint: 'Armhole circumference of right arm' },
+    { index: 19, key: 'bicepright', label: 'Bicep Right', placeholder: 'e.g. 12', hint: 'Bicep circumference of right arm' },
+    { index: 20, key: 'moriright', label: 'Mori Right', placeholder: 'e.g. 11', hint: 'Right sleeve opening circumference (wrist/arm round)' },
+    { index: 21, key: 'sleevelength', label: 'Sleeve Length', placeholder: 'e.g. 10', hint: 'Length from shoulder edge to sleeve hem' }
   ];
 
   readonly dressSteps: MeasurementStep[] = [
-    { index: 1, key: 'dressfrontneckdeep', label: 'Front Neck Deep', placeholder: 'e.g. 6.5', hint: 'Front neck depth from shoulder seam' },
-    { index: 2, key: 'dressbackneckdeep', label: 'Back Neck Deep', placeholder: 'e.g. 5', hint: 'Back neck depth from shoulder seam' },
-    { index: 3, key: 'dressapexpointlength', label: 'Apex Point Length', placeholder: 'e.g. 10.5', hint: 'Shoulder down to bust apex point' },
-    { index: 4, key: 'sidecutlength', label: 'Side Cut Length', placeholder: 'e.g. 21', hint: 'Length from shoulder down to side slit opening' },
-    { index: 5, key: 'dresslength', label: 'Dress Length', placeholder: 'e.g. 42', hint: 'Total dress length from shoulder to bottom hem' },
-    { index: 6, key: 'dressneckround', label: 'Neck Round', placeholder: 'e.g. 15', hint: 'Circumference around neckline' },
-    { index: 7, key: 'dresssholder', label: 'Shoulder', placeholder: 'e.g. 14.5', hint: 'Shoulder width across back' },
-    { index: 8, key: 'dresssholderslope', label: 'Shoulder Slope', placeholder: 'e.g. 1.5', hint: 'Shoulder slant drop' },
-    { index: 9, key: 'dressacrossfront', label: 'Across Front', placeholder: 'e.g. 13', hint: 'Front width between armhole creases' },
-    { index: 10, key: 'dressacrossback', label: 'Across Back', placeholder: 'e.g. 14', hint: 'Back width between armhole creases' },
-    { index: 11, key: 'dresschest', label: 'Chest', placeholder: 'e.g. 38', hint: 'Upper chest circumference around armpits' },
-    { index: 12, key: 'dressbust', label: 'Bust', placeholder: 'e.g. 40', hint: 'Fullest circumference around bust' },
-    { index: 13, key: 'dressweist', label: 'Waist', placeholder: 'e.g. 34', hint: 'Natural waist circumference' },
-    { index: 14, key: 'dressheap', label: 'Hip', placeholder: 'e.g. 42', hint: 'Fullest hip circumference' },
-    { index: 15, key: 'dressarmholdleft', label: 'Armhole Left', placeholder: 'e.g. 17', hint: 'Armhole circumference of left arm' },
-    { index: 16, key: 'dressarmholdright', label: 'Armhole Right', placeholder: 'e.g. 17', hint: 'Armhole circumference of right arm' },
-    { index: 17, key: 'dressbicepleft', label: 'Bicep Left', placeholder: 'e.g. 13', hint: 'Bicep circumference of left arm' },
-    { index: 18, key: 'dressbicepright', label: 'Bicep Right', placeholder: 'e.g. 13', hint: 'Bicep circumference of right arm' },
-    { index: 19, key: 'dresssleevelength', label: 'Sleeve Length', placeholder: 'e.g. 16', hint: 'Length from shoulder to sleeve end' },
-    { index: 20, key: 'dressmori', label: 'Mori', placeholder: 'e.g. 10.5', hint: 'Sleeve opening circumference' }
+    { index: 1, key: 'dresssholder', label: 'Shoulder', placeholder: 'e.g. 14.5', hint: 'Shoulder width across back' },
+    { index: 2, key: 'dressacrossfront', label: 'Across Front', placeholder: 'e.g. 13', hint: 'Front width between armhole creases' },
+    { index: 3, key: 'dressacrossback', label: 'Across Back', placeholder: 'e.g. 14', hint: 'Back width between armhole creases' },
+    { index: 4, key: 'dressneckround', label: 'Neck Round', placeholder: 'e.g. 15', hint: 'Circumference around neckline' },
+    { index: 5, key: 'dresssholderslope', label: 'Shoulder Slope', placeholder: 'e.g. 1.5', hint: 'Shoulder slant drop' },
+    { index: 6, key: 'dressfrontneckdeep', label: 'Front Neck Deep', placeholder: 'e.g. 6.5', hint: 'Front neck depth from shoulder seam' },
+    { index: 7, key: 'dressapexpointlength', label: 'Apex Point', placeholder: 'e.g. 10.5', hint: 'Shoulder down to bust apex point' },
+    { index: 8, key: 'dressweistpoint', label: 'Waist Point', placeholder: 'e.g. 14', hint: 'Distance from shoulder down to natural waist point' },
+    { index: 9, key: 'sidecutlength', label: 'Side Cut Point', placeholder: 'e.g. 21', hint: 'Length from shoulder down to side slit opening' },
+    { index: 10, key: 'dresslength', label: 'Total Length', placeholder: 'e.g. 42', hint: 'Total dress length from shoulder to bottom hem' },
+    { index: 11, key: 'dressarmholdleft', label: 'Armhole Left', placeholder: 'e.g. 17', hint: 'Armhole circumference of left arm' },
+    { index: 12, key: 'dressbicepleft', label: 'Bicep Left', placeholder: 'e.g. 13', hint: 'Bicep circumference of left arm' },
+    { index: 13, key: 'dressmorileft', label: 'Mori Left', placeholder: 'e.g. 10.5', hint: 'Left sleeve opening circumference' },
+    { index: 14, key: 'dressarmholdright', label: 'Armhole Right', placeholder: 'e.g. 17', hint: 'Armhole circumference of right arm' },
+    { index: 15, key: 'dressbicepright', label: 'Bicep Right', placeholder: 'e.g. 13', hint: 'Bicep circumference of right arm' },
+    { index: 16, key: 'dressmoriright', label: 'Mori Right', placeholder: 'e.g. 10.5', hint: 'Right sleeve opening circumference' },
+    { index: 17, key: 'dresssleevelength', label: 'Sleeve Length', placeholder: 'e.g. 16', hint: 'Length from shoulder to sleeve end' },
+    { index: 18, key: 'dresschest', label: 'Chest', placeholder: 'e.g. 38', hint: 'Upper chest circumference around armpits' },
+    { index: 19, key: 'dressbust', label: 'Bust', placeholder: 'e.g. 40', hint: 'Fullest circumference around bust' },
+    { index: 20, key: 'dressweist', label: 'Waist', placeholder: 'e.g. 34', hint: 'Natural waist circumference' },
+    { index: 21, key: 'dressheap', label: 'Hip', placeholder: 'e.g. 42', hint: 'Fullest hip circumference' }
   ];
 
   readonly pantSteps: MeasurementStep[] = [
@@ -857,6 +875,17 @@ export class MeasurementDetailComponent implements OnInit, OnDestroy {
 
   generateReadyMeasurmentPdf() {
     const useDress = this.selectedCategory === 'dress';
+    const morileft = useDress
+      ? (this.measurements.dressmorileft || this.measurements.morileft || '')
+      : (this.measurements.morileft || this.measurements.dressmorileft || '');
+    const moriright = useDress
+      ? (this.measurements.dressmoriright || this.measurements.moriright || '')
+      : (this.measurements.moriright || this.measurements.dressmoriright || '');
+    const moriCombined = [morileft, moriright].filter(Boolean).join(' ');
+    const legacyMori = useDress
+      ? (this.measurements.dressmori || this.measurements.mori || '')
+      : (this.measurements.mori || this.measurements.dressmori || '');
+
     const readyMeasurment = {
       id: this.itemNumber,
       customerName: this.customerName,
@@ -869,16 +898,21 @@ export class MeasurementDetailComponent implements OnInit, OnDestroy {
       acrossback: useDress ? (this.measurements.dressacrossback || this.measurements.acrossback || '') : (this.measurements.acrossback || this.measurements.dressacrossback || ''),
       chest: useDress ? (this.measurements.dresschest || this.measurements.chest || '') : (this.measurements.chest || this.measurements.dresschest || ''),
       bust: useDress ? (this.measurements.dressbust || this.measurements.bust || '') : (this.measurements.bust || this.measurements.dressbust || ''),
+      bustround: this.measurements.bustround || '',
       weist: useDress ? (this.measurements.dressweist || this.measurements.weist || '') : (this.measurements.weist || this.measurements.dressweist || ''),
       heap: this.measurements.dressheap || this.measurements.heap || '',
       armholdleft: useDress ? (this.measurements.dressarmholdleft || this.measurements.armholdleft || '') : (this.measurements.armholdleft || this.measurements.dressarmholdleft || ''),
       armholdright: useDress ? (this.measurements.dressarmholdright || this.measurements.armholdright || '') : (this.measurements.armholdright || this.measurements.dressarmholdright || ''),
       bicepleft: useDress ? (this.measurements.dressbicepleft || this.measurements.bicepleft || '') : (this.measurements.bicepleft || this.measurements.dressbicepleft || ''),
       bicepright: useDress ? (this.measurements.dressbicepright || this.measurements.bicepright || '') : (this.measurements.bicepright || this.measurements.dressbicepright || ''),
-      mori: useDress ? (this.measurements.dressmori || this.measurements.mori || '') : (this.measurements.mori || this.measurements.dressmori || ''),
+      mori: moriCombined || legacyMori,
+      morileft,
+      moriright,
       sleevelength: useDress ? (this.measurements.dresssleevelength || this.measurements.sleevelength || '') : (this.measurements.sleevelength || this.measurements.dresssleevelength || ''),
       apexpointlength: useDress ? (this.measurements.dressapexpointlength || this.measurements.apexpointlength || '') : (this.measurements.apexpointlength || this.measurements.dressapexpointlength || ''),
       blouselength: this.measurements.blouselength || '',
+      blousebacklength: this.measurements.blousebacklength || '',
+      dressweistpoint: this.measurements.dressweistpoint || '',
       sidecutlength: this.measurements.sidecutlength || '',
       dresslength: this.measurements.dresslength || '',
       onepiecelength: this.measurements.onepiecelength || '',
