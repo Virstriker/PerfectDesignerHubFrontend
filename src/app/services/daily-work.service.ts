@@ -35,4 +35,21 @@ export class DailyWorkService {
     var url = this.constant.Url +"Employee/";
     return this.http.get<ResponseDto>(url,{headers:this.getAuthHeaders()})
   }
+  addEmployee(employeeName: string): Observable<ResponseDto> {
+    const url = this.constant.pdfUrl + 'employees';
+    return this.http.post<ResponseDto>(url, { employeeName }, { headers: this.getAuthHeaders() });
+  }
+
+  // ---------- Public Employee / Karigar Portal (no auth) ----------
+  getPublicEmployee(id: number): Observable<ResponseDto> {
+    return this.http.get<ResponseDto>(`${this.constant.pdfUrl}public/employees/${id}`);
+  }
+
+  getPublicEmployeeLedger(id: number, year: number, month: number): Observable<ResponseDto> {
+    return this.http.get<ResponseDto>(`${this.constant.pdfUrl}public/employees/${id}/ledger?year=${year}&month=${month}`);
+  }
+
+  getPublicEmployeeOrders(id: number, status: string = 'all'): Observable<ResponseDto> {
+    return this.http.get<ResponseDto>(`${this.constant.pdfUrl}public/employees/${id}/orders?status=${status}`);
+  }
 }

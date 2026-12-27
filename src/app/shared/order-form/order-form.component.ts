@@ -3,6 +3,7 @@ import { CommonModule, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { CustomerServiceService } from '../../services/customer-service.service';
+import { DailyWorkService } from '../../services/daily-work.service';
 import { addOrderDto, TopItem, BottomItem } from '../../interfaces/order';
 import { AddItemDialogComponent } from '../../customer-manager/add-order/add-item-dialog/add-item-dialog.component';
 
@@ -18,7 +19,7 @@ import { AddItemDialogComponent } from '../../customer-manager/add-order/add-ite
   selector: 'app-order-form',
   templateUrl: './order-form.component.html',
   imports: [FormsModule, HttpClientModule, CommonModule, AddItemDialogComponent],
-  providers: [CustomerServiceService, DatePipe],
+  providers: [CustomerServiceService, DailyWorkService, DatePipe],
   styleUrls: ['./order-form.component.css']
 })
 export class OrderFormComponent implements OnInit, OnChanges {
@@ -33,6 +34,7 @@ export class OrderFormComponent implements OnInit, OnChanges {
   @Input() showBranch = true;
   @Input() showDeliveryDate = true;
   @Input() showPrice = true;
+  @Input() showEmployeeAssign = true;
   @Input() allowPhotoUpload = true;
   @Input() showReject = false;
   @Input() submitLabel = 'Submit order';
@@ -55,12 +57,18 @@ export class OrderFormComponent implements OnInit, OnChanges {
       branchname: 'Main',
       orderdate: new Date().toISOString().split('T')[0],
       deliverydate: '',
+      trialdate: '',
+      samplegiven: false,
+      samplecount: 0,
+      assignedemployeeid: null,
       totalprice: 0,
       orderstatus: 1
     },
     tops: [],
     bottoms: []
   };
+
+  employees: Array<{ id: number; employeeName: string }> = [];
 
   minDate: string = new Date().toISOString().split('T')[0];
   showItemDialog = false;
@@ -74,6 +82,7 @@ export class OrderFormComponent implements OnInit, OnChanges {
 
   constructor(
     private customerService: CustomerServiceService,
+    private dailyWorkService: DailyWorkService,
     private datePipe: DatePipe
   ) { }
 
@@ -81,19 +90,66 @@ export class OrderFormComponent implements OnInit, OnChanges {
     if (this.showCustomerSelect) {
       this.loadCustomers();
     }
+    if (this.showEmployeeAssign) {
+      this.loadEmployees();
+    }
+  }
+
+  loadEmployees() {
+    this.dailyWorkService.getEmployee().subscribe({
+      next: (response: any) => {
+        if (response?.isSuccess && Array.isArray(response.responseObject)) {
+          this.employees = response.responseObject.map((e: any) => ({
+            id: Number(e.id),
+            employeeName: e.employeeName || e.employeename || `Employee #${e.id}`
+          }));
+        }
+      },
+      error: (err) => console.error('Error loading employees:', err)
+    });
+  }
+
+  getEmployeeName(id: number | null | undefined): string {
+    if (!id) return '';
+    const found = this.employees.find(e => e.id === Number(id));
+    return found ? found.employeeName : `#${id}`;
+  }
+
+  onSampleToggle() {
+    if (this.order.order.samplegiven) {
+      if (!this.order.order.samplecount || this.order.order.samplecount < 1) {
+        this.order.order.samplecount = 1;
+      }
+    } else {
+      this.order.order.samplecount = 0;
+    }
+  }
+
+  adjustSampleCount(delta: number) {
+    const next = Math.min(50, Math.max(1, (Number(this.order.order.samplecount) || 1) + delta));
+    this.order.order.samplecount = next;
+    this.order.order.samplegiven = true;
+  }
+
+  clearTrialDate() {
+    this.order.order.trialdate = '';
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['initialOrder'] && this.initialOrder) {
       const copy: addOrderDto = JSON.parse(JSON.stringify(this.initialOrder));
       copy.order.deliverydate = copy.order.deliverydate ? String(copy.order.deliverydate).split('T')[0] : '';
+      copy.order.trialdate = copy.order.trialdate ? String(copy.order.trialdate).split('T')[0] : '';
+      copy.order.samplegiven = Boolean(copy.order.samplegiven) || Number(copy.order.samplecount) > 0;
+      copy.order.samplecount = copy.order.samplegiven ? Math.max(1, Number(copy.order.samplecount) || 1) : 0;
+      copy.order.assignedemployeeid = copy.order.assignedemployeeid ? Number(copy.order.assignedemployeeid) : null;
       this.order = copy;
       this.calculateTotalPrice();
     }
   }
 
   get hasDetailsColumn(): boolean {
-    return this.showCustomerSelect || !!this.fixedCustomerName || this.showBranch || this.showDeliveryDate;
+    return this.showCustomerSelect || !!this.fixedCustomerName || this.showBranch || this.showDeliveryDate || this.showEmployeeAssign;
   }
 
   get selectedCustomer(): any {
@@ -258,8 +314,15 @@ export class OrderFormComponent implements OnInit, OnChanges {
       return;
     }
     this.order.order.orderdate = formattedDate;
+    const payload: addOrderDto = JSON.parse(JSON.stringify(this.order));
+    // Trial date is strictly optional: send null when empty so PostgreSQL DATE never fails
+    payload.order.trialdate = payload.order.trialdate ? String(payload.order.trialdate).trim() : null;
+    payload.order.samplegiven = Boolean(payload.order.samplegiven);
+    payload.order.samplecount = payload.order.samplegiven ? Math.max(1, Number(payload.order.samplecount) || 1) : 0;
+    payload.order.assignedemployeeid = payload.order.assignedemployeeid ? Number(payload.order.assignedemployeeid) : null;
     this.calculateTotalPrice();
+    payload.order.totalprice = this.order.order.totalprice;
 
-    this.submitted.emit(JSON.parse(JSON.stringify(this.order)));
+    this.submitted.emit(payload);
   }
 }

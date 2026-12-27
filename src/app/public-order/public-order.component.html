@@ -1,35 +1,277 @@
-<!-- Step 1: Customer ID -->
-<div class="gate" *ngIf="step === 'id'">
+<!-- ================= GATE: Phone Login (Track + Order) OR Customer ID (Order Only) ================= -->
+<div class="gate" *ngIf="view === 'gate'">
   <div class="gate-card">
-    <div class="brand">Perfect</div>
-    <h1>Place your order</h1>
-    <p class="sub">Enter the Customer ID the shop gave you to get started.</p>
+    <div class="brand">Perfect Designer Hub</div>
+    <h1>{{ loginMode === 'phone' ? 'Track & place orders' : 'Quick order by ID' }}</h1>
+    <p class="sub">
+      {{ loginMode === 'phone'
+        ? 'Enter your registered phone number to track orders and place new ones.'
+        : 'Enter the Customer ID given by the shop to add an order.' }}
+    </p>
 
-    <label for="cid">Customer ID</label>
-    <input
-      id="cid"
-      class="control"
-      type="text"
-      inputmode="numeric"
-      pattern="[0-9]*"
-      placeholder="e.g. 123"
-      [(ngModel)]="customerIdInput"
-      (keyup.enter)="verify()"
-      autocomplete="off"
-    />
-    <div class="err" *ngIf="idError">{{ idError }}</div>
+    <div class="mode-switch" role="tablist">
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="loginMode === 'phone'"
+        (click)="switchLoginMode('phone')"
+        role="tab"
+      >
+        <i class="bi bi-telephone"></i> Phone Number
+      </button>
+      <button
+        type="button"
+        class="mode-btn"
+        [class.active]="loginMode === 'id'"
+        (click)="switchLoginMode('id')"
+        role="tab"
+      >
+        <i class="bi bi-person-badge"></i> Customer ID
+      </button>
+    </div>
 
-    <button type="button" class="btn primary" (click)="verify()" [disabled]="verifying || !customerIdInput">
-      {{ verifying ? 'Checking...' : 'Continue' }}
-    </button>
+    <!-- Phone Login -->
+    <ng-container *ngIf="loginMode === 'phone'">
+      <label for="phoneInput">Registered Phone Number</label>
+      <input
+        id="phoneInput"
+        class="control"
+        type="tel"
+        placeholder="e.g. 9876543210 or +91 98765 43210"
+        [(ngModel)]="phoneInput"
+        (keyup.enter)="loginWithPhone()"
+        autocomplete="tel"
+      />
+      <small class="hint">Supports any format: 9876543210, +91, 91, 191, 0...</small>
+      <div class="err" *ngIf="phoneError">{{ phoneError }}</div>
+
+      <button type="button" class="btn primary" (click)="loginWithPhone()" [disabled]="loggingInPhone || !phoneInput.trim()">
+        {{ loggingInPhone ? 'Checking...' : 'Login & View Orders' }}
+      </button>
+    </ng-container>
+
+    <!-- Customer ID Only (Place Order Once) -->
+    <ng-container *ngIf="loginMode === 'id'">
+      <label for="cid">Customer ID</label>
+      <input
+        id="cid"
+        class="control"
+        type="text"
+        inputmode="numeric"
+        pattern="[0-9]*"
+        placeholder="e.g. 123"
+        [(ngModel)]="customerIdInput"
+        (keyup.enter)="verifyId()"
+        autocomplete="off"
+      />
+      <small class="hint">Place an order quickly. To track past orders, use Phone Number above.</small>
+      <div class="err" *ngIf="idError">{{ idError }}</div>
+
+      <button type="button" class="btn primary" (click)="verifyId()" [disabled]="verifying || !customerIdInput">
+        {{ verifying ? 'Checking...' : 'Continue to Order' }}
+      </button>
+    </ng-container>
   </div>
 </div>
 
-<!-- Step 2: Items (shared order form, customer mode) -->
-<ng-container *ngIf="step === 'form'">
+<!-- ================= PHONE PORTAL: Track Orders & Place New Order ================= -->
+<div class="portal" *ngIf="view === 'phone-portal'">
+  <header class="portal-topbar">
+    <div class="portal-topbar-inner">
+      <div>
+        <div class="brand-mini">Perfect</div>
+        <div class="portal-user">Hi, <strong>{{ phoneDisplayGreeting }}</strong></div>
+      </div>
+      <button type="button" class="btn-outline-sm" (click)="logoutPhone()">
+        <i class="bi bi-box-arrow-right"></i> Logout
+      </button>
+    </div>
+  </header>
+
+  <nav class="portal-tabs">
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'orders'" (click)="activeTab = 'orders'; loadPhoneOrders()">
+      <i class="bi bi-bag-check"></i>
+      <span>My Orders</span>
+      <span class="tab-count" *ngIf="trackedOrders.length + pendingOrders.length > 0">{{ trackedOrders.length + pendingOrders.length }}</span>
+    </button>
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'place'" (click)="activeTab = 'place'">
+      <i class="bi bi-plus-circle"></i>
+      <span>Place Order</span>
+    </button>
+  </nav>
+
+  <!-- TAB 1: MY ORDERS (TRACKING) -->
+  <main class="portal-body" *ngIf="activeTab === 'orders'">
+    <div class="toolbar-row">
+      <div class="profile-filter" *ngIf="phoneCustomers.length > 1">
+        <label for="filterProfile">Profile:</label>
+        <select id="filterProfile" [(ngModel)]="selectedFilterCustomerId" (change)="onProfileFilterChange()">
+          <option [ngValue]="'all'">All Family Profiles</option>
+          <option *ngFor="let c of phoneCustomers" [ngValue]="c.id">{{ c.fullName }} (#{{ c.id }})</option>
+        </select>
+      </div>
+      <button type="button" class="btn-refresh" (click)="loadPhoneOrders()" [disabled]="ordersLoading">
+        <i class="bi bi-arrow-clockwise"></i> {{ ordersLoading ? 'Loading...' : 'Refresh' }}
+      </button>
+    </div>
+
+    <div class="err-box" *ngIf="ordersError">{{ ordersError }}</div>
+    <div class="loading-box" *ngIf="ordersLoading">Loading your orders...</div>
+
+    <!-- Pending / Rejected Online Submissions -->
+    <section class="section-block" *ngIf="!ordersLoading && pendingOrders.length > 0">
+      <h2 class="section-heading">Online Requests</h2>
+      <article class="track-card pending-card" *ngFor="let p of pendingOrders">
+        <div class="track-head">
+          <div>
+            <span class="order-num">Request #{{ p.id }}</span>
+            <span class="profile-chip" *ngIf="phoneCustomers.length > 1">{{ p.customer }}</span>
+          </div>
+          <span class="status-pill" [ngClass]="p.status === 'pending' ? 'status-pending' : 'status-rejected'">
+            {{ p.status === 'pending' ? 'Awaiting Approval' : 'Not Accepted' }}
+          </span>
+        </div>
+        <div class="track-meta">
+          <span>Submitted: {{ p.createdat | date:'dd/MM/yyyy' }}</span>
+          <span>{{ (p.tops?.length || 0) + (p.bottoms?.length || 0) }} item(s)</span>
+        </div>
+        <div class="pending-items-line">
+          <span class="mini-item-chip" *ngFor="let t of p.tops">{{ t.item }}</span>
+          <span class="mini-item-chip" *ngFor="let b of p.bottoms">{{ b.item }}</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Main Confirmed Orders -->
+    <section class="section-block" *ngIf="!ordersLoading && trackedOrders.length > 0">
+      <h2 class="section-heading">Your Orders</h2>
+      <article class="track-card" *ngFor="let ord of trackedOrders">
+        <div class="track-head clickable" (click)="toggleOrderExpand(ord.id)">
+          <div class="track-head-left">
+            <span class="order-num">Order #{{ ord.id }}</span>
+            <span class="profile-chip" *ngIf="phoneCustomers.length > 1">{{ ord.customer }}</span>
+            <span class="status-pill" [ngClass]="getOrderStatusClass(ord.orderstatus)">
+              {{ getOrderStatusLabel(ord.orderstatus) }}
+            </span>
+          </div>
+          <div class="track-head-right">
+            <span class="order-price">₹{{ ord.totalprice }}</span>
+            <i class="bi" [ngClass]="isOrderExpanded(ord.id) ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+          </div>
+        </div>
+
+        <!-- 3-step Progress Bar -->
+        <div class="progress-steps">
+          <div class="p-step" [class.done]="ord.orderstatus >= 1">
+            <span class="dot"></span>
+            <small>In Stitching</small>
+          </div>
+          <div class="p-line" [class.done]="ord.orderstatus >= 2"></div>
+          <div class="p-step" [class.done]="ord.orderstatus >= 2">
+            <span class="dot"></span>
+            <small>Ready</small>
+          </div>
+          <div class="p-line" [class.done]="ord.orderstatus >= 3"></div>
+          <div class="p-step" [class.done]="ord.orderstatus >= 3">
+            <span class="dot"></span>
+            <small>Delivered</small>
+          </div>
+        </div>
+
+        <!-- Key Dates & Sample Badge -->
+        <div class="track-meta">
+          <span><strong>Ordered:</strong> {{ ord.orderdate | date:'dd/MM/yyyy' }}</span>
+          <span *ngIf="ord.trialdate" class="trial-tag"><strong>Trial:</strong> {{ ord.trialdate | date:'dd/MM/yyyy' }}</span>
+          <span *ngIf="ord.deliverydate"><strong>Delivery:</strong> {{ ord.deliverydate | date:'dd/MM/yyyy' }}</span>
+          <span *ngIf="ord.samplegiven" class="sample-tag">
+            <i class="bi bi-bag-check"></i> Sample: {{ ord.samplecount || 1 }}
+          </span>
+        </div>
+
+        <!-- Expanded Garment Items -->
+        <div class="expanded-items" *ngIf="isOrderExpanded(ord.id)">
+          <div class="garment-row" *ngFor="let t of ord.tops">
+            <div class="garment-row-top">
+              <div>
+                <span class="g-pill top">Top</span>
+                <strong>{{ t.item }}</strong>
+              </div>
+              <span class="g-price">₹{{ t.price || 0 }}</span>
+            </div>
+            <div class="g-specs">
+              <span *ngIf="t.style">Style: {{ t.style }}</span>
+              <span *ngIf="t.frontneckdesign">F.Neck: {{ t.frontneckdesign }}</span>
+              <span *ngIf="t.backneckdesign">B.Neck: {{ t.backneckdesign }}</span>
+              <span *ngIf="t.sleeve">Sleeve: {{ t.sleeve }}</span>
+              <span *ngIf="t.piping">Piping: {{ t.piping }}</span>
+            </div>
+            <div class="g-note" *ngIf="t.detail">{{ t.detail }}</div>
+            <div class="g-photos" *ngIf="t.clothimage || t.designimage">
+              <img *ngIf="t.clothimage" [src]="t.clothimage" alt="Cloth" (click)="openImagePreview(t.clothimage)" />
+              <img *ngIf="t.designimage" [src]="t.designimage" alt="Design" (click)="openImagePreview(t.designimage)" />
+            </div>
+          </div>
+
+          <div class="garment-row" *ngFor="let b of ord.bottoms">
+            <div class="garment-row-top">
+              <div>
+                <span class="g-pill bottom">Bottom</span>
+                <strong>{{ b.item }}</strong>
+              </div>
+              <span class="g-price">₹{{ b.price || 0 }}</span>
+            </div>
+            <div class="g-specs">
+              <span *ngIf="b.style">Style: {{ b.style }}</span>
+              <span *ngIf="b.rubber">Waist: {{ b.rubber }}</span>
+              <span *ngIf="b.pocket !== undefined">Pocket: {{ b.pocket ? 'Yes' : 'No' }}</span>
+            </div>
+            <div class="g-note" *ngIf="b.detail">{{ b.detail }}</div>
+            <div class="g-photos" *ngIf="b.designimage">
+              <img [src]="b.designimage" alt="Design" (click)="openImagePreview(b.designimage)" />
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <div class="empty-orders" *ngIf="!ordersLoading && trackedOrders.length === 0 && pendingOrders.length === 0">
+      <i class="bi bi-bag"></i>
+      <h3>No orders yet</h3>
+      <p>Once you place an order, you can track its progress here.</p>
+      <button type="button" class="btn primary" (click)="activeTab = 'place'">Place Your First Order</button>
+    </div>
+  </main>
+
+  <!-- TAB 2: PLACE NEW ORDER (PHONE LOGGED IN) -->
+  <ng-container *ngIf="activeTab === 'place'">
+    <div class="greeting" *ngIf="phoneCustomers.length > 1">
+      <label for="orderProfileSelect">Ordering for:</label>
+      <select id="orderProfileSelect" class="profile-select" [(ngModel)]="orderCustomerId">
+        <option *ngFor="let c of phoneCustomers" [ngValue]="c.id">{{ c.fullName }} (#{{ c.id }})</option>
+      </select>
+    </div>
+    <app-order-form
+      title="Place new order"
+      submitLabel="Send order"
+      busyLabel="Sending order..."
+      [showBack]="false"
+      [showCustomerSelect]="false"
+      [showBranch]="false"
+      [showDeliveryDate]="false"
+      [showPrice]="false"
+      [showEmployeeAssign]="false"
+      [customerId]="orderCustomerId"
+      [busy]="submitting"
+      (submitted)="onPhoneOrderSubmitted($event)">
+    </app-order-form>
+  </ng-container>
+</div>
+
+<!-- ================= CUSTOMER ID MODE: Place Order ONLY ================= -->
+<ng-container *ngIf="view === 'id-form'">
   <div class="greeting">
     <span>Hi <strong>{{ customerName }}</strong>, add the items you want stitched.</span>
-    <button type="button" class="link" (click)="changeCustomer()">Not you?</button>
+    <button type="button" class="link" (click)="backToGate('id')">Change ID</button>
   </div>
   <app-order-form
     title="Add order"
@@ -40,20 +282,41 @@
     [showBranch]="false"
     [showDeliveryDate]="false"
     [showPrice]="false"
+    [showEmployeeAssign]="false"
     [customerId]="customerId"
     [busy]="submitting"
-    (submitted)="onSubmitted($event)">
+    (submitted)="onIdOrderSubmitted($event)">
   </app-order-form>
 </ng-container>
 
-<!-- Step 3: Done -->
-<div class="gate" *ngIf="step === 'done'">
+<!-- ================= DONE: Phone Mode ================= -->
+<div class="gate" *ngIf="view === 'phone-done'">
+  <div class="gate-card done">
+    <div class="tick">
+      <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h1>Order sent</h1>
+    <p class="sub">Thank you! The shop will review your order and update your delivery date and amount.</p>
+    <button type="button" class="btn primary" (click)="viewOrdersAfterSubmit()">View My Orders</button>
+    <button type="button" class="btn ghost" (click)="placeAnotherFromPhone()">Add Another Order</button>
+  </div>
+</div>
+
+<!-- ================= DONE: Customer ID Mode (Single Order Only) ================= -->
+<div class="gate" *ngIf="view === 'id-done'">
   <div class="gate-card done">
     <div class="tick">
       <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
     </div>
     <h1>Order sent</h1>
     <p class="sub">Thank you! The shop will review your order and get in touch with the delivery date and amount.</p>
-    <button type="button" class="btn ghost" (click)="addAnother()">Add another order</button>
+    <button type="button" class="btn primary" (click)="backToGate('phone')">Track Orders with Phone Number</button>
+    <button type="button" class="btn ghost" (click)="backToGate('id')">Done</button>
   </div>
+</div>
+
+<!-- Fullscreen Image Preview -->
+<div class="img-lightbox" *ngIf="previewImageUrl" (click)="closeImagePreview()">
+  <button type="button" class="lightbox-close" (click)="closeImagePreview()">&times;</button>
+  <img [src]="previewImageUrl" alt="Reference Preview" (click)="$event.stopPropagation()" />
 </div>

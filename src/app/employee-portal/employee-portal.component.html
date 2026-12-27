@@ -1,0 +1,266 @@
+<!-- ================= EMPLOYEE ID LOGIN GATE ================= -->
+<div class="gate" *ngIf="!employee">
+  <div class="gate-card">
+    <div class="brand">Perfect Designer Hub</div>
+    <h1>Employee / Karigar Portal</h1>
+    <p class="sub">Enter your Employee ID provided by the shop to view your assigned orders, measurements, and payment ledger.</p>
+
+    <label for="empIdInput">Employee ID</label>
+    <input
+      id="empIdInput"
+      class="control"
+      type="text"
+      inputmode="numeric"
+      pattern="[0-9]*"
+      placeholder="e.g. 1"
+      [(ngModel)]="employeeIdInput"
+      (keyup.enter)="submitLogin()"
+      autocomplete="off"
+    />
+    <div class="err" *ngIf="loginError">{{ loginError }}</div>
+
+    <button type="button" class="btn primary" (click)="submitLogin()" [disabled]="verifying || !employeeIdInput">
+      {{ verifying ? 'Checking...' : 'Open My Portal' }}
+    </button>
+  </div>
+</div>
+
+<!-- ================= EMPLOYEE PORTAL ================= -->
+<div class="portal" *ngIf="employee">
+  <header class="portal-header">
+    <div class="header-inner">
+      <div>
+        <div class="brand-mini">Karigar Portal · ID #{{ employee.id }}</div>
+        <h2 class="emp-title">{{ employee.employeeName }}</h2>
+      </div>
+      <button type="button" class="btn-switch" (click)="logout()">
+        <i class="bi bi-box-arrow-right"></i> Switch ID
+      </button>
+    </div>
+  </header>
+
+  <nav class="tab-bar">
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'orders'" (click)="switchTab('orders')">
+      <i class="bi bi-scissors"></i>
+      <span>Assigned Orders</span>
+    </button>
+    <button type="button" class="tab-btn" [class.active]="activeTab === 'ledger'" (click)="switchTab('ledger')">
+      <i class="bi bi-wallet2"></i>
+      <span>Amount &amp; Withdrawals</span>
+    </button>
+  </nav>
+
+  <!-- ========== TAB 1: ASSIGNED ORDERS ========== -->
+  <main class="portal-main" *ngIf="activeTab === 'orders'">
+    <div class="filters-row">
+      <div class="status-pills">
+        <button type="button" class="fpill" [class.active]="orderStatusFilter === '1'" (click)="setOrderFilter('1')">Active</button>
+        <button type="button" class="fpill" [class.active]="orderStatusFilter === '2'" (click)="setOrderFilter('2')">Completed</button>
+        <button type="button" class="fpill" [class.active]="orderStatusFilter === '3'" (click)="setOrderFilter('3')">Delivered</button>
+        <button type="button" class="fpill" [class.active]="orderStatusFilter === 'all'" (click)="setOrderFilter('all')">All</button>
+      </div>
+      <button type="button" class="btn-refresh" (click)="loadOrders()" [disabled]="ordersLoading">
+        <i class="bi bi-arrow-clockwise"></i> {{ ordersLoading ? 'Loading...' : 'Refresh' }}
+      </button>
+    </div>
+
+    <div class="err-box" *ngIf="ordersError">{{ ordersError }}</div>
+    <div class="loading-box" *ngIf="ordersLoading">Loading assigned orders...</div>
+
+    <div class="empty-card" *ngIf="!ordersLoading && orders.length === 0">
+      <i class="bi bi-inbox"></i>
+      <h3>No orders assigned</h3>
+      <p>Orders assigned to you by the shop will appear here with full garment details and measurements.</p>
+    </div>
+
+    <div class="orders-list" *ngIf="!ordersLoading && orders.length > 0">
+      <article class="order-card" *ngFor="let ord of orders" [class.overdue-card]="isOverdue(ord)">
+        <div class="order-head">
+          <div class="order-head-left">
+            <span class="ord-id">Order #{{ ord.id }}</span>
+            <span class="pill" [ngClass]="getStatusClass(ord.orderstatus)">{{ getStatusLabel(ord.orderstatus) }}</span>
+            <span class="pill pill-overdue" *ngIf="isOverdue(ord)">Overdue</span>
+            <span class="scope-pill">
+              {{ ord.assignmentScope === 'whole' ? 'Whole Order' : (ord.assignedItemCount + ' of ' + ord.totalItemsInOrder + ' items') }}
+            </span>
+          </div>
+          <div class="cust-name-badge">
+            <i class="bi bi-person"></i> {{ ord.customer }}
+          </div>
+        </div>
+
+        <div class="dates-row">
+          <span *ngIf="ord.deliverydate" [class.overdue-text]="isOverdue(ord)">
+            <strong>Delivery:</strong> {{ ord.deliverydate | date:'dd/MM/yyyy' }}
+          </span>
+          <span *ngIf="ord.trialdate" class="trial-badge">
+            <strong>Trial:</strong> {{ ord.trialdate | date:'dd/MM/yyyy' }}
+          </span>
+          <span *ngIf="ord.samplegiven" class="sample-badge">
+            <i class="bi bi-bag-check"></i>
+            Sample Attached ({{ ord.samplecount || 1 }})
+          </span>
+        </div>
+
+        <!-- Assigned Garment Items (NO PRICES SHOWN) -->
+        <div class="items-wrap">
+          <!-- Tops -->
+          <div class="item-card" *ngFor="let item of ord.tops">
+            <div class="item-top-row">
+              <span class="type-chip top">Top</span>
+              <strong class="item-name">{{ item.item }}</strong>
+            </div>
+            <div class="spec-chips">
+              <span *ngIf="item.style"><small>Style:</small> {{ item.style }}</span>
+              <span *ngIf="item.frontneckdesign"><small>Front Neck:</small> {{ item.frontneckdesign }}</span>
+              <span *ngIf="item.backneckdesign"><small>Back Neck:</small> {{ item.backneckdesign }}</span>
+              <span *ngIf="item.sleeve"><small>Sleeve:</small> {{ item.sleeve }}</span>
+              <span *ngIf="item.openingside"><small>Open:</small> {{ item.openingside }}</span>
+              <span *ngIf="item.inneck"><small>In Neck:</small> {{ item.inneck }}</span>
+              <span *ngIf="item.backofneck"><small>Neck Depth:</small> {{ item.backofneck }}</span>
+              <span *ngIf="item.item?.toLowerCase() === 'blouse' && item.dori !== undefined"><small>Dori:</small> {{ item.dori ? 'Yes' : 'No' }}</span>
+              <span *ngIf="item.item?.toLowerCase() === 'blouse' && item.pad !== undefined"><small>Pad:</small> {{ item.pad ? 'Yes' : 'No' }}</span>
+              <span *ngIf="item.item?.toLowerCase() !== 'blouse' && item.astar !== undefined"><small>Astar:</small> {{ item.astar ? 'Yes' : 'No' }}</span>
+              <span *ngIf="item.item?.toLowerCase() !== 'blouse' && item.sidecut !== undefined"><small>SideCut:</small> {{ item.sidecut ? 'Yes' : 'No' }}</span>
+              <span *ngIf="item.piping"><small>Piping:</small> {{ item.piping }}</span>
+            </div>
+            <div class="item-note" *ngIf="item.detail">
+              <i class="bi bi-chat-left-text"></i> {{ item.detail }}
+            </div>
+            <div class="item-photos" *ngIf="item.clothimage || item.designimage">
+              <div class="photo-box" *ngIf="item.clothimage" (click)="openImagePreview(item.clothimage)">
+                <img [src]="item.clothimage" alt="Cloth photo" />
+                <span>Cloth</span>
+              </div>
+              <div class="photo-box" *ngIf="item.designimage" (click)="openImagePreview(item.designimage)">
+                <img [src]="item.designimage" alt="Design photo" />
+                <span>Design</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottoms -->
+          <div class="item-card" *ngFor="let item of ord.bottoms">
+            <div class="item-top-row">
+              <span class="type-chip bottom">Bottom</span>
+              <strong class="item-name">{{ item.item }}</strong>
+            </div>
+            <div class="spec-chips">
+              <span *ngIf="item.style"><small>Style:</small> {{ item.style }}</span>
+              <span *ngIf="item.rubber"><small>Waist:</small> {{ item.rubber }}</span>
+              <span *ngIf="item.pocket !== undefined"><small>Pocket:</small> {{ item.pocket ? 'Yes' : 'No' }}</span>
+            </div>
+            <div class="item-note" *ngIf="item.detail">
+              <i class="bi bi-chat-left-text"></i> {{ item.detail }}
+            </div>
+            <div class="item-photos" *ngIf="item.designimage">
+              <div class="photo-box" (click)="openImagePreview(item.designimage)">
+                <img [src]="item.designimage" alt="Design photo" />
+                <span>Design</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customer Measurements Drawer -->
+        <div class="meas-drawer">
+          <button type="button" class="meas-toggle-btn" (click)="toggleMeasurements(ord.id)">
+            <span><i class="bi bi-rulers"></i> Customer Measurements</span>
+            <i class="bi" [ngClass]="isMeasurementsExpanded(ord.id) ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+          </button>
+
+          <div class="meas-body" *ngIf="isMeasurementsExpanded(ord.id)">
+            <ng-container *ngIf="getMeasurementGroups(ord.measurements) as groups">
+              <div class="meas-empty" *ngIf="groups.length === 0">
+                No measurements recorded yet for this customer.
+              </div>
+              <div class="meas-group" *ngFor="let g of groups">
+                <h4>{{ g.title }}</h4>
+                <div class="meas-grid">
+                  <div class="meas-cell" *ngFor="let m of g.items">
+                    <span class="m-label">{{ m.label }}</span>
+                    <span class="m-val">{{ m.value }}</span>
+                  </div>
+                </div>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- ========== TAB 2: AMOUNT & WITHDRAWALS LEDGER ========== -->
+  <main class="portal-main" *ngIf="activeTab === 'ledger'">
+    <div class="ledger-controls">
+      <div class="select-group">
+        <label for="ledgerMonth">Month</label>
+        <select id="ledgerMonth" [(ngModel)]="selectedMonth" (change)="loadLedger()">
+          <option *ngFor="let m of months; let i = index" [ngValue]="i + 1">{{ m }}</option>
+        </select>
+      </div>
+      <div class="select-group">
+        <label for="ledgerYear">Year</label>
+        <select id="ledgerYear" [(ngModel)]="selectedYear" (change)="loadLedger()">
+          <option *ngFor="let y of availableYears" [ngValue]="y">{{ y }}</option>
+        </select>
+      </div>
+      <button type="button" class="btn-refresh align-end" (click)="loadLedger()" [disabled]="ledgerLoading">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+      </button>
+    </div>
+
+    <div class="err-box" *ngIf="ledgerError">{{ ledgerError }}</div>
+
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+      <div class="sum-card earned">
+        <span class="sum-label">Work Earned ({{ months[selectedMonth - 1] }})</span>
+        <strong class="sum-val">+₹{{ monthSummary.totalEarned }}</strong>
+      </div>
+      <div class="sum-card withdrawn">
+        <span class="sum-label">Withdrawn ({{ months[selectedMonth - 1] }})</span>
+        <strong class="sum-val">-₹{{ monthSummary.totalWithdrawn }}</strong>
+      </div>
+      <div class="sum-card net">
+        <span class="sum-label">Month Net</span>
+        <strong class="sum-val">₹{{ monthSummary.netBalance }}</strong>
+      </div>
+    </div>
+
+    <div class="alltime-banner">
+      <span>All-Time Net Balance</span>
+      <strong>₹{{ allTimeSummary.netBalance }}</strong>
+      <small>(Earned ₹{{ allTimeSummary.totalEarned }} − Withdrawn ₹{{ allTimeSummary.totalWithdrawn }})</small>
+    </div>
+
+    <div class="loading-box" *ngIf="ledgerLoading">Loading entries...</div>
+
+    <div class="empty-card" *ngIf="!ledgerLoading && ledgerEntries.length === 0">
+      <i class="bi bi-journal-text"></i>
+      <h3>No entries in {{ months[selectedMonth - 1] }} {{ selectedYear }}</h3>
+      <p>Try selecting another month or year.</p>
+    </div>
+
+    <div class="ledger-list" *ngIf="!ledgerLoading && ledgerEntries.length > 0">
+      <div class="ledger-row" *ngFor="let e of ledgerEntries" [class.is-debit]="e.workAmount < 0" [class.is-credit]="e.workAmount > 0">
+        <div class="l-left">
+          <div class="l-detail">{{ e.workDetail || (e.workAmount < 0 ? 'Withdrawal' : 'Work Entry') }}</div>
+          <div class="l-date">{{ e.workDate | date:'dd/MM/yyyy' }}</div>
+        </div>
+        <div class="l-right">
+          <span class="l-type" [ngClass]="e.workAmount < 0 ? 'debit' : 'credit'">
+            {{ e.workAmount < 0 ? 'Withdrawn' : 'Received' }}
+          </span>
+          <strong class="l-amt">{{ e.workAmount > 0 ? '+' : '' }}₹{{ e.workAmount }}</strong>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Fullscreen Image Preview -->
+<div class="img-lightbox" *ngIf="previewImageUrl" (click)="closeImagePreview()">
+  <button type="button" class="lightbox-close" (click)="closeImagePreview()">&times;</button>
+  <img [src]="previewImageUrl" alt="Reference Preview" (click)="$event.stopPropagation()" />
+</div>

@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Order, TopItem, BottomItem, addOrderDto, getOrderDto } from '../../interfaces/order';
 import { ResponseDto } from '../../interfaces/customer';
 import { OrderServiceService } from '../../services/order-service.service';
+import { DailyWorkService } from '../../services/daily-work.service';
 import { CommonModule, NgFor, NgIf, DatePipe, CurrencyPipe } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +14,7 @@ import { LoaderComponentComponent } from '../../loader-component/loader-componen
   selector: 'app-order-details',
   standalone: true,
   imports: [NgFor, NgIf, CommonModule, FormsModule, RouterModule, HttpClientModule, AddItemDialogComponent, LoaderComponentComponent],
-  providers: [OrderServiceService, LoaderComponentComponent, DatePipe, CurrencyPipe],
+  providers: [OrderServiceService, DailyWorkService, LoaderComponentComponent, DatePipe, CurrencyPipe],
   templateUrl: './order-details.component.html',
   styleUrls: ['./order-details.component.css']
 })
@@ -25,6 +26,11 @@ export class OrderDetailsComponent implements OnInit {
       branchname: 'Main',
       orderdate: '',
       deliverydate: '',
+      trialdate: null,
+      samplegiven: false,
+      samplecount: 0,
+      assignedemployeeid: null,
+      assignedemployeename: null,
       totalprice: 0,
       orderstatus: 0,
       phonenumber: 0
@@ -32,6 +38,7 @@ export class OrderDetailsComponent implements OnInit {
     tops: [],
     bottoms: []
   };
+  employees: Array<{ id: number; employeeName: string }> = [];
   loading: boolean = true;
   orderId!: number;
   isEditing = false;
@@ -49,15 +56,107 @@ export class OrderDetailsComponent implements OnInit {
 
   constructor(
     private orderService: OrderServiceService,
+    private dailyWorkService: DailyWorkService,
     private route: ActivatedRoute,
     private router: Router
   ) { }
 
   ngOnInit(): void {
+    this.loadEmployees();
     this.route.params.subscribe(params => {
       this.orderId = Number(params['id']);
       this.loadOrderDetails();
     });
+  }
+
+  loadEmployees(): void {
+    this.dailyWorkService.getEmployee().subscribe({
+      next: (res: ResponseDto) => {
+        if (res?.isSuccess && Array.isArray(res.responseObject)) {
+          this.employees = res.responseObject.map((e: any) => ({
+            id: Number(e.id),
+            employeeName: e.employeeName || e.employeename || `Employee #${e.id}`
+          }));
+        }
+      },
+      error: (err) => console.error('Error loading employees:', err)
+    });
+  }
+
+  getEmployeeName(id: number | null | undefined): string {
+    if (!id) return '';
+    const found = this.employees.find(e => e.id === Number(id));
+    return found ? found.employeeName : `#${id}`;
+  }
+
+  get hasSampleGarment(): boolean {
+    return Boolean(this.order?.order?.samplegiven) && Number(this.order?.order?.samplecount || 0) > 0;
+  }
+
+  get sampleLabel(): string {
+    const count = Number(this.order?.order?.samplecount || 0);
+    return count === 1 ? '1 Sample Garment' : `${count} Sample Garments`;
+  }
+
+  onSampleToggle(): void {
+    if (this.order.order.samplegiven) {
+      if (!this.order.order.samplecount || Number(this.order.order.samplecount) < 1) {
+        this.order.order.samplecount = 1;
+      }
+    } else {
+      this.order.order.samplecount = 0;
+    }
+  }
+
+  onOrderEmployeeChange(empId: number | null): void {
+    this.order.order.assignedemployeeid = empId ? Number(empId) : null;
+    this.order.order.assignedemployeename = empId ? this.getEmployeeName(empId) : null;
+    if (!this.isEditing) {
+      this.orderService.assignOrderEmployees(this.orderId, {
+        assignedemployeeid: this.order.order.assignedemployeeid
+      }).subscribe({
+        next: (res: ResponseDto) => {
+          if (res.isSuccess && res.responseObject) {
+            this.order = res.responseObject;
+            this.showToast(
+              this.order.order.assignedemployeename
+                ? `Order assigned to ${this.order.order.assignedemployeename}`
+                : 'Order unassigned'
+            );
+          } else {
+            this.showToast(res.message || 'Could not update assignment');
+          }
+        },
+        error: () => this.showToast('Failed to update order assignment')
+      });
+    }
+  }
+
+  onItemEmployeeChange(type: 'top' | 'bottom', item: TopItem | BottomItem, empId: number | null): void {
+    const normalized = empId ? Number(empId) : null;
+    item.assignedemployeeid = normalized;
+    item.assignedemployeename = normalized ? this.getEmployeeName(normalized) : null;
+
+    if (!this.isEditing && item.id) {
+      const payload = type === 'top'
+        ? { topAssignments: [{ id: item.id, assignedemployeeid: normalized }] }
+        : { bottomAssignments: [{ id: item.id, assignedemployeeid: normalized }] };
+
+      this.orderService.assignOrderEmployees(this.orderId, payload).subscribe({
+        next: (res: ResponseDto) => {
+          if (res.isSuccess && res.responseObject) {
+            this.order = res.responseObject;
+            const effName = normalized
+              ? this.getEmployeeName(normalized)
+              : (this.order.order.assignedemployeename || 'Unassigned');
+            this.showToast(`${item.item} assigned to ${effName}`);
+          } else {
+            this.showToast(res.message || 'Could not assign item');
+          }
+        },
+        error: () => this.showToast('Failed to update item assignment')
+      });
+    }
   }
 
   get totalItemCount(): number {
@@ -228,6 +327,10 @@ export class OrderDetailsComponent implements OnInit {
   saveChanges() {
     if (this.loading) return;
     this.order.order.totalprice = this.calculateTotalPrice();
+    this.order.order.trialdate = this.order.order.trialdate ? String(this.order.order.trialdate).split('T')[0] : null;
+    this.order.order.samplegiven = Boolean(this.order.order.samplegiven);
+    this.order.order.samplecount = this.order.order.samplegiven ? Math.max(1, Number(this.order.order.samplecount) || 1) : 0;
+    this.order.order.assignedemployeeid = this.order.order.assignedemployeeid ? Number(this.order.order.assignedemployeeid) : null;
     this.loading = true;
     this.orderService.updateOrder(this.order).subscribe({
       next: (response: ResponseDto) => {
@@ -282,10 +385,18 @@ export class OrderDetailsComponent implements OnInit {
     const printWindow = window.open('', '_blank');
     if (printWindow) {
       const itemFields: { label: string; value: any }[] = [];
+      if (this.order.order.trialdate) {
+        const td = new Date(this.order.order.trialdate);
+        if (!isNaN(td.getTime())) {
+          const dd = String(td.getDate()).padStart(2, '0');
+          const mm = String(td.getMonth() + 1).padStart(2, '0');
+          itemFields.push({ label: 'Trial', value: `${dd}/${mm}/${td.getFullYear()}` });
+        }
+      }
       if (isTopItem(item)) {
         const isBlouse = String(item.item || '').trim().toLowerCase() === 'blouse';
         Object.entries(item).forEach(([key, value]) => {
-          if (value !== null && value !== undefined && value !== 0 && value !== '' && key !== 'clothimage' && key !== 'designimage' && key !== 'price' && key !== 'id' && key !== 'ordertableid') {
+          if (value !== null && value !== undefined && value !== 0 && value !== '' && key !== 'clothimage' && key !== 'designimage' && key !== 'price' && key !== 'id' && key !== 'ordertableid' && key !== 'assignedemployeeid' && key !== 'assignedemployeename') {
             if (isBlouse && (key === 'astar' || key === 'sidecut')) return;
             if (!isBlouse && (key === 'dori' || key === 'pad' || key === 'openingside' || key === 'style')) return;
             if (typeof value === 'boolean') {
@@ -303,7 +414,7 @@ export class OrderDetailsComponent implements OnInit {
         });
       } else if (isBottomItem(item)) {
         Object.entries(item).forEach(([key, value]) => {
-          if (value !== null && value !== undefined && value !== 0 && value !== '' && key !== 'designimage' && key !== 'price' && key !== 'id' && key !== 'ordertableid') {
+          if (value !== null && value !== undefined && value !== 0 && value !== '' && key !== 'designimage' && key !== 'price' && key !== 'id' && key !== 'ordertableid' && key !== 'assignedemployeeid' && key !== 'assignedemployeename') {
             if (typeof value === 'boolean') {
               itemFields.push({ label: key.charAt(0).toUpperCase() + key.slice(1), value: value ? 'Yes' : 'No' });
             } else {
@@ -345,6 +456,7 @@ export class OrderDetailsComponent implements OnInit {
           </head>
           <body>
             <div class="customer-name">${this.order.order.customer}</div>
+            ${this.hasSampleGarment ? `<div style="border:1px solid black;padding:3px 5px;margin-bottom:6px;font-size:13px;">*** SAMPLE GARMENT ATTACHED (Qty: ${this.order.order.samplecount}) ***</div>` : ''}
             <div class="separator"></div>
             <pre>${itemFields.map(field => `${field.label}: ${field.value}`).join('\n')}</pre>
             <script>

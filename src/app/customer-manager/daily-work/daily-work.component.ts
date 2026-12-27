@@ -36,6 +36,10 @@ export class DailyWorkComponent implements OnInit {
   selectedMonth: number = new Date().getMonth() + 1;
   workEntries: WorkEntry[] = [];
   showDialog = false;
+  showAddEmployeeDialog = false;
+  newEmployeeName = '';
+  addingEmployee = false;
+  copyMessage = '';
   employees: Employee[] = [
     { id: 1, employeeName: 'John Doe' },
     { id: 2, employeeName: 'Jane Smith' },
@@ -135,6 +139,60 @@ export class DailyWorkComponent implements OnInit {
   closeDialog() {
     this.showDialog = false;
     this.newWork = { employeeId: 0, workDetail: '', workAmount: 0 };
+  }
+
+  openAddEmployeeDialog() {
+    this.newEmployeeName = '';
+    this.showAddEmployeeDialog = true;
+  }
+
+  closeAddEmployeeDialog() {
+    this.showAddEmployeeDialog = false;
+    this.newEmployeeName = '';
+  }
+
+  submitNewEmployee() {
+    const name = this.newEmployeeName.trim();
+    if (!name || this.addingEmployee) return;
+    this.addingEmployee = true;
+    this.dailyWorkService.addEmployee(name).subscribe({
+      next: (res: ResponseDto) => {
+        this.addingEmployee = false;
+        if (res?.isSuccess && res.responseObject) {
+          const added = {
+            id: Number(res.responseObject.id),
+            employeeName: res.responseObject.employeeName || res.responseObject.employeename || name,
+            employeename: res.responseObject.employeename || res.responseObject.employeeName || name
+          };
+          this.employees = [...this.employees, added];
+          this.selectedEmployee = added.id;
+          this.closeAddEmployeeDialog();
+          alert(`Employee added! ID: ${added.id} (${added.employeeName})`);
+          this.getDailyWorkOfEmployee();
+        } else {
+          alert(res?.message || 'Could not add employee');
+        }
+      },
+      error: () => {
+        this.addingEmployee = false;
+        alert('Could not add employee');
+      }
+    });
+  }
+
+  copyEmployeePortalLink() {
+    if (!this.selectedEmployee) return;
+    const link = `${window.location.origin}/employee/${this.selectedEmployee}`;
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(link).then(() => {
+        this.copyMessage = `Copied: ${link}`;
+        setTimeout(() => (this.copyMessage = ''), 3500);
+      }).catch(() => {
+        prompt('Copy Employee Portal Link:', link);
+      });
+    } else {
+      prompt('Copy Employee Portal Link:', link);
+    }
   }
 
   submitWork() {

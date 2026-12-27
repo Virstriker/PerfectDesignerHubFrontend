@@ -128,7 +128,17 @@
               [class.is-overdue]="isOverdue(order)"
             >
               <td class="oid">#{{ order.id }}</td>
-              <td class="cust-cell">{{ order.customer }}</td>
+              <td class="cust-cell">
+                <div class="cust-name-line">{{ order.customer }}</div>
+                <div class="mini-meta-badges" *ngIf="order.assignedemployeename || order.samplegiven">
+                  <span class="mini-badge badge-emp" *ngIf="order.assignedemployeename">
+                    <i class="bi bi-person-badge"></i> {{ order.assignedemployeename }}
+                  </span>
+                  <span class="mini-badge badge-sample" *ngIf="order.samplegiven">
+                    Sample: {{ order.samplecount || 1 }}
+                  </span>
+                </div>
+              </td>
               <td>
                 <span class="branch-pill">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -188,6 +198,14 @@
               <circle cx="12" cy="9.5" r="2.5"/>
             </svg>
             <span>{{ order.branchname }}</span>
+          </div>
+          <div class="mini-meta-badges card-mini-badges" *ngIf="order.assignedemployeename || order.samplegiven">
+            <span class="mini-badge badge-emp" *ngIf="order.assignedemployeename">
+              <i class="bi bi-person-badge"></i> {{ order.assignedemployeename }}
+            </span>
+            <span class="mini-badge badge-sample" *ngIf="order.samplegiven">
+              Sample: {{ order.samplecount || 1 }}
+            </span>
           </div>
 
           <div class="card-bottom">

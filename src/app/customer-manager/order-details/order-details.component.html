@@ -99,6 +99,63 @@
               </div>
             </div>
 
+            <!-- Trial Date (Optional) -->
+            <div class="meta-row" *ngIf="isEditing || order.order.trialdate">
+              <span class="meta-label">
+                <i class="bi bi-calendar2-heart"></i>
+                <span>Trial:</span>
+              </span>
+              <div class="meta-val meta-inline-group">
+                <input *ngIf="isEditing" type="date" [ngModel]="order.order.trialdate | date:'yyyy-MM-dd'"
+                  (ngModelChange)="order.order.trialdate = $event" class="inline-edit-input" />
+                <button *ngIf="isEditing && order.order.trialdate" type="button" class="mini-clear-btn" (click)="order.order.trialdate = null">Clear</button>
+                <span *ngIf="!isEditing && order.order.trialdate" class="trial-date-pill">
+                  {{ order.order.trialdate | date:'dd/MM/yyyy' }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Sample Garment Taken -->
+            <div class="meta-row" *ngIf="isEditing || hasSampleGarment">
+              <span class="meta-label">
+                <i class="bi bi-bag-check"></i>
+                <span>Sample:</span>
+              </span>
+              <div class="meta-val meta-inline-group">
+                <ng-container *ngIf="isEditing">
+                  <label class="sample-inline-check">
+                    <input type="checkbox" [(ngModel)]="order.order.samplegiven" (change)="onSampleToggle()" />
+                    <span>Taken</span>
+                  </label>
+                  <input *ngIf="order.order.samplegiven" type="number" min="1" max="50"
+                    [(ngModel)]="order.order.samplecount" class="inline-qty-input" aria-label="Sample garment quantity" />
+                </ng-container>
+                <span *ngIf="!isEditing && hasSampleGarment" class="sample-pill-badge">
+                  {{ sampleLabel }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Assigned Employee (Whole Order) -->
+            <div class="meta-row" *ngIf="employees.length > 0 || order.order.assignedemployeename">
+              <span class="meta-label">
+                <i class="bi bi-person-badge"></i>
+                <span>Assigned:</span>
+              </span>
+              <div class="meta-val">
+                <select *ngIf="employees.length > 0"
+                  [ngModel]="order.order.assignedemployeeid || null"
+                  (ngModelChange)="onOrderEmployeeChange($event)"
+                  class="inline-edit-select assign-select">
+                  <option [ngValue]="null">Unassigned</option>
+                  <option *ngFor="let emp of employees" [ngValue]="emp.id">
+                    {{ emp.employeeName }} (#{{ emp.id }})
+                  </option>
+                </select>
+                <span *ngIf="employees.length === 0">{{ order.order.assignedemployeename || 'Unassigned' }}</span>
+              </div>
+            </div>
+
             <!-- Status selector if editing -->
             <div class="meta-row" *ngIf="isEditing">
               <span class="meta-label">
@@ -124,6 +181,12 @@
         <div class="action-card card">
           <span class="actions-card-title">Order Actions</span>
           <div class="actions-stack">
+            <!-- Sample Garment Return Reminder before Delivery -->
+            <div class="sample-return-banner" *ngIf="hasSampleGarment && order.order.orderstatus !== 3">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <span>Return <strong>{{ sampleLabel }}</strong> on delivery</span>
+            </div>
+
             <!-- Complete Order button -->
             <button class="btn btn-action-status btn-complete" *ngIf="order.order.orderstatus === 1" (click)="updateOrderStatus(2)">
               <svg class="i" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
@@ -280,6 +343,24 @@
                   <span>{{ item.detail }}</span>
                 </div>
 
+                <!-- Item Employee Assignment Bar -->
+                <div class="item-assign-bar" *ngIf="employees.length > 0">
+                  <span class="item-assign-label">
+                    <i class="bi bi-person-badge"></i>
+                    <span>Karigar:</span>
+                  </span>
+                  <select class="item-assign-select"
+                    [ngModel]="item.assignedemployeeid || null"
+                    (ngModelChange)="onItemEmployeeChange('top', item, $event)">
+                    <option [ngValue]="null">
+                      {{ order.order.assignedemployeeid ? 'Order: ' + (order.order.assignedemployeename || getEmployeeName(order.order.assignedemployeeid)) : 'Unassigned' }}
+                    </option>
+                    <option *ngFor="let emp of employees" [ngValue]="emp.id">
+                      {{ emp.employeeName }} (#{{ emp.id }})
+                    </option>
+                  </select>
+                </div>
+
                 <!-- Card Footer Actions (Visible only when editing) -->
                 <div class="garment-card-footer" *ngIf="isEditing">
                   <div class="card-edit-actions">
@@ -340,6 +421,24 @@
                 <div class="detail-note-box" *ngIf="item.detail">
                   <svg class="i mini note-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
                   <span>{{ item.detail }}</span>
+                </div>
+
+                <!-- Item Employee Assignment Bar -->
+                <div class="item-assign-bar" *ngIf="employees.length > 0">
+                  <span class="item-assign-label">
+                    <i class="bi bi-person-badge"></i>
+                    <span>Karigar:</span>
+                  </span>
+                  <select class="item-assign-select"
+                    [ngModel]="item.assignedemployeeid || null"
+                    (ngModelChange)="onItemEmployeeChange('bottom', item, $event)">
+                    <option [ngValue]="null">
+                      {{ order.order.assignedemployeeid ? 'Order: ' + (order.order.assignedemployeename || getEmployeeName(order.order.assignedemployeeid)) : 'Unassigned' }}
+                    </option>
+                    <option *ngFor="let emp of employees" [ngValue]="emp.id">
+                      {{ emp.employeeName }} (#{{ emp.id }})
+                    </option>
+                  </select>
                 </div>
 
                 <!-- Card Footer Actions (Visible only when editing) -->
@@ -404,6 +503,10 @@
         <button class="modal-close-btn" (click)="closeWhatsAppDialog(false)">&times;</button>
       </div>
       <div class="modal-body-text">
+        <div class="sample-modal-alert" *ngIf="hasSampleGarment">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <span>Reminder: Return <strong>{{ sampleLabel }}</strong> to <strong>{{ order.order.customer }}</strong>!</span>
+        </div>
         <p>The order is being marked as <strong>Delivered</strong>. Would you like to automatically send the delivery confirmation & bill to <strong>{{ order.order.customer }}</strong> on WhatsApp?</p>
       </div>
       <div class="modal-actions-row">

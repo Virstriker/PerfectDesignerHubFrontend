@@ -16,10 +16,13 @@ import { CustomerAddComponent } from './customer-add/customer-add.component';
 import { PublicOrderComponent } from './public-order/public-order.component';
 import { ApprovalsComponent } from './customer-manager/approvals/approvals.component';
 import { ApprovalDetailComponent } from './customer-manager/approvals/approval-detail.component';
+import { EmployeePortalComponent } from './employee-portal/employee-portal.component';
 
 export const routes: Routes = [
     {path: 'customer-add',component: CustomerAddComponent},
     {path: 'place-order',component: PublicOrderComponent},
+    {path: 'employee',component: EmployeePortalComponent},
+    {path: 'employee/:id',component: EmployeePortalComponent},
     {path:'',component:SiteHomePageComponent},
     {path:'login',component:LoginComponent},
     {path:'customer-manager',component:CustomerManagerComponent,children:[

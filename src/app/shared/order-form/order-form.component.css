@@ -649,3 +649,162 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   }
   .form-view.single .col-items { padding-left: 0; border-left: 0; min-height: 0; }
 }
+
+/* ---------- Optional Trial Date, Sample Garment & Employee Assignment ---------- */
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.label-row label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2d3748;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.opt-tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: #718096;
+  background: #f1f5f9;
+  padding: 2px 7px;
+  border-radius: 999px;
+  margin-left: 4px;
+}
+
+.clear-inline-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #c53030;
+  cursor: pointer;
+}
+
+.sample-toggle-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fbfcfd;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.sample-toggle-card.checked {
+  border-color: #d97706;
+  background: #fffbeb;
+}
+
+.sample-check-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  flex: 1;
+  min-width: 170px;
+}
+
+.sample-check-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #d97706;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sample-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.sample-text strong {
+  font-size: 13.5px;
+  color: #1f2937;
+}
+
+.sample-text small {
+  font-size: 11.5px;
+  color: #6b7280;
+}
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #fcd34d;
+  border-radius: 10px;
+  padding: 4px 6px;
+}
+
+.qty-caption {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #92400e;
+  margin-right: 2px;
+}
+
+.qty-btn {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 7px;
+  background: #fef3c7;
+  color: #92400e;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.qty-val {
+  min-width: 20px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.select-control {
+  appearance: auto;
+  cursor: pointer;
+}
+
+.field-hint {
+  font-size: 11.5px;
+  color: #718096;
+}
+
+.item-assign-row {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  color: #4a5568;
+  font-size: 12px;
+}
+
+.item-assign-select {
+  border: 1px solid #cbd5e0;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: #2d3748;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  max-width: 210px;
+  cursor: pointer;
+}

@@ -26,6 +26,11 @@ export interface Customer {
     branchname: string;
   customer: string;
   deliverydate: string;
+  trialdate?: string | null;
+  samplegiven?: boolean;
+  samplecount?: number;
+  assignedemployeeid?: number | null;
+  assignedemployeename?: string | null;
   id: number;
   orderdate: string;
   orderstatus: number;

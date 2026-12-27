@@ -4,9 +4,9 @@
     <div class="employee-selector">
       <label for="employee-select">Employee:</label>
       <select id="employee-select" [(ngModel)]="selectedEmployee" (change)="getDailyWorkOfEmployee()">
-        <option value="">Select Employee</option>
+        <option value="0">Select Employee</option>
         <option *ngFor="let emp of employees" [value]="emp.id">
-          {{emp.employeeName || emp.employeename}}
+          #{{emp.id}} — {{emp.employeeName || emp.employeename}}
         </option>
       </select>
     </div>
@@ -29,6 +29,14 @@
         </option>
       </select>
       </div>
+    </div>
+
+    <div class="emp-actions-bar">
+      <button type="button" class="emp-action-btn" (click)="openAddEmployeeDialog()">+ Add Employee</button>
+      <button type="button" class="emp-action-btn secondary" *ngIf="selectedEmployee > 0" (click)="copyEmployeePortalLink()">
+        <i class="bi bi-link-45deg"></i> Copy Portal Link
+      </button>
+      <span class="copy-toast-inline" *ngIf="copyMessage">{{ copyMessage }}</span>
     </div>
   </div>
 
@@ -99,6 +107,23 @@
       <div class="button-group">
         <button class="cancel" (click)="closeDialog()">Cancel</button>
         <button class="submit" (click)="submitWork()">Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Employee Modal -->
+  <div class="modal" *ngIf="showAddEmployeeDialog">
+    <div class="modal-content">
+      <h2>Add Employee</h2>
+      <div class="form-group">
+        <label for="newEmpName">Employee Name:</label>
+        <input id="newEmpName" type="text" [(ngModel)]="newEmployeeName" placeholder="e.g. Mahesh Bhai" (keyup.enter)="submitNewEmployee()" />
+      </div>
+      <div class="button-group">
+        <button class="cancel" (click)="closeAddEmployeeDialog()">Cancel</button>
+        <button class="submit" (click)="submitNewEmployee()" [disabled]="addingEmployee || !newEmployeeName.trim()">
+          {{ addingEmployee ? 'Saving...' : 'Add Employee' }}
+        </button>
       </div>
     </div>
   </div>

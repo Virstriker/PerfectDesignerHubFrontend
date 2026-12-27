@@ -83,6 +83,65 @@
           required
         />
       </div>
+
+      <!-- Optional Trial Date Field -->
+      <div class="field" *ngIf="showDeliveryDate">
+        <div class="label-row">
+          <label for="trialDate">Trial date <span class="opt-tag">Optional</span></label>
+          <button
+            type="button"
+            class="clear-inline-btn"
+            *ngIf="order.order.trialdate"
+            (click)="clearTrialDate()"
+          >Clear</button>
+        </div>
+        <input
+          class="control"
+          id="trialDate"
+          type="date"
+          [min]="minDate"
+          [(ngModel)]="order.order.trialdate"
+        />
+      </div>
+
+      <!-- Sample Garment Taken (Naap nu Kapdu) -->
+      <div class="field" *ngIf="showDeliveryDate">
+        <div class="sample-toggle-card" [class.checked]="order.order.samplegiven">
+          <label class="sample-check-label">
+            <input
+              type="checkbox"
+              [(ngModel)]="order.order.samplegiven"
+              (change)="onSampleToggle()"
+            />
+            <span class="sample-text">
+              <strong>Sample garment taken</strong>
+              <small>Naap nu kapdu (printed on cutting slip)</small>
+            </span>
+          </label>
+          <div class="qty-stepper" *ngIf="order.order.samplegiven">
+            <span class="qty-caption">Qty</span>
+            <button type="button" class="qty-btn" (click)="adjustSampleCount(-1)" aria-label="Decrease sample count">−</button>
+            <span class="qty-val">{{ order.order.samplecount || 1 }}</span>
+            <button type="button" class="qty-btn" (click)="adjustSampleCount(1)" aria-label="Increase sample count">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assign Employee (Whole Order) -->
+      <div class="field" *ngIf="showEmployeeAssign && employees.length > 0">
+        <label for="orderEmployee">Assign employee <span class="opt-tag">Whole order</span></label>
+        <select
+          id="orderEmployee"
+          class="control select-control"
+          [(ngModel)]="order.order.assignedemployeeid"
+        >
+          <option [ngValue]="null">Unassigned</option>
+          <option *ngFor="let emp of employees" [ngValue]="emp.id">
+            {{ emp.employeeName }} (ID: {{ emp.id }})
+          </option>
+        </select>
+        <small class="field-hint">You can also override individual items on the right.</small>
+      </div>
     </div>
 
     <!-- Column 2: Order Items -->
@@ -105,6 +164,17 @@
                 <span *ngIf="item.style">Style: {{ item.style }}</span>
                 <span *ngIf="!item.style && item.frontneckdesign">F.Neck: {{ item.frontneckdesign }}</span>
                 <span *ngIf="item.sleeve">{{ (item.style || item.frontneckdesign) ? ' · ' : '' }}Sleeve: {{ item.sleeve }}</span>
+              </div>
+              <div class="item-assign-row" *ngIf="showEmployeeAssign && employees.length > 0" (click)="$event.stopPropagation()">
+                <i class="bi bi-person-badge"></i>
+                <select class="item-assign-select" [(ngModel)]="item.assignedemployeeid" aria-label="Assign employee for this item">
+                  <option [ngValue]="null">
+                    {{ order.order.assignedemployeeid ? 'Order: ' + getEmployeeName(order.order.assignedemployeeid) : 'Unassigned' }}
+                  </option>
+                  <option *ngFor="let emp of employees" [ngValue]="emp.id">
+                    {{ emp.employeeName }} (ID: {{ emp.id }})
+                  </option>
+                </select>
               </div>
             </div>
             <div class="price" *ngIf="showPrice">${{ item.price }}</div>
@@ -129,6 +199,17 @@
                 <span *ngIf="item.style">Style: {{ item.style }}</span>
                 <span *ngIf="item.rubber">{{ item.style ? ' · ' : '' }}Waist: {{ item.rubber }}</span>
                 <span *ngIf="!item.style && !item.rubber">Pocket: {{ item.pocket ? 'Yes' : 'No' }}</span>
+              </div>
+              <div class="item-assign-row" *ngIf="showEmployeeAssign && employees.length > 0" (click)="$event.stopPropagation()">
+                <i class="bi bi-person-badge"></i>
+                <select class="item-assign-select" [(ngModel)]="item.assignedemployeeid" aria-label="Assign employee for this item">
+                  <option [ngValue]="null">
+                    {{ order.order.assignedemployeeid ? 'Order: ' + getEmployeeName(order.order.assignedemployeeid) : 'Unassigned' }}
+                  </option>
+                  <option *ngFor="let emp of employees" [ngValue]="emp.id">
+                    {{ emp.employeeName }} (ID: {{ emp.id }})
+                  </option>
+                </select>
               </div>
             </div>
             <div class="price" *ngIf="showPrice">${{ item.price }}</div>

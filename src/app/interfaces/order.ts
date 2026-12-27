@@ -4,6 +4,11 @@ export interface Order {
     branchname: string;
     orderdate: string;
     deliverydate: string;
+    trialdate?: string | null;
+    samplegiven?: boolean;
+    samplecount?: number;
+    assignedemployeeid?: number | null;
+    assignedemployeename?: string | null;
     totalprice: number;
     orderstatus: number;
 }
@@ -33,6 +38,8 @@ export interface TopItem {
     clothimage?: string;
     designimage?: string;
     price: number;
+    assignedemployeeid?: number | null;
+    assignedemployeename?: string | null;
 }
 
 export interface BottomItem {
@@ -45,6 +52,8 @@ export interface BottomItem {
     detail: string;
     designimage?: string;
     price: number;
+    assignedemployeeid?: number | null;
+    assignedemployeename?: string | null;
 }
 
 export interface addOrderDto {

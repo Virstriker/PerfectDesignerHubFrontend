@@ -166,8 +166,31 @@ export class OrderServiceService {
     return this.http.get<ResponseDto>(this.constant.pdfUrl + 'public/customers/' + id);
   }
 
+  loginPublicCustomerByPhone(phone: string): Observable<ResponseDto> {
+    return this.http.post<ResponseDto>(this.constant.pdfUrl + 'public/customer-login', { phone });
+  }
+
+  getPublicCustomerOrders(customerToken: string, customerId?: number | 'all'): Observable<ResponseDto> {
+    const headers = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'X-Customer-Token': customerToken
+    });
+    const qs = customerId && customerId !== 'all' ? `?customerId=${customerId}` : '';
+    return this.http.get<ResponseDto>(this.constant.pdfUrl + 'public/customer-orders' + qs, { headers });
+  }
+
   submitPublicOrder(payload: any): Observable<ResponseDto> {
     return this.http.post<ResponseDto>(this.constant.pdfUrl + 'public/orders', payload);
+  }
+
+  // ---------- Admin Employee Assignment ----------
+  assignOrderEmployees(orderId: number, payload: {
+    assignedemployeeid?: number | null;
+    applyToAllItems?: boolean;
+    topAssignments?: Array<{ id: number; assignedemployeeid: number | null }>;
+    bottomAssignments?: Array<{ id: number; assignedemployeeid: number | null }>;
+  }): Observable<ResponseDto> {
+    return this.http.put<ResponseDto>(`${this.baseOrderUrl}/${orderId}/assign`, payload, { headers: this.getAuthHeaders() });
   }
 
   // ---------- Approvals (admin) ----------

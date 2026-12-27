@@ -654,3 +654,29 @@ tbody tr:hover {
 .pending-banner .pending-text { flex: 1; }
 .pending-banner svg { width: 18px; height: 18px; flex: none; }
 .pending-dot { width: 9px; height: 9px; border-radius: 50%; background: #d97706; flex: none; }
+
+.cust-name-line { font-weight: 600; color: #1a202c; }
+.mini-meta-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+}
+.card-mini-badges { margin-top: 6px; }
+.mini-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.badge-emp {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+.badge-sample {
+  background: #fef3c7;
+  color: #92400e;
+}
