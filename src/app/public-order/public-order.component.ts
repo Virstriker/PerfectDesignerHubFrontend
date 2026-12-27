@@ -226,10 +226,17 @@ export class PublicOrderComponent implements OnInit {
     return this.phoneDisplay || `${this.phoneCustomers.length} profiles`;
   }
 
+  getProgressStage(status: number): number {
+    if (status === 3) return 3;
+    if (status === 2 || status === 4) return 2;
+    return 1;
+  }
+
   getOrderStatusLabel(status: number): string {
     if (status === 1) return 'In Stitching';
     if (status === 2) return 'Ready for Pickup';
     if (status === 3) return 'Delivered';
+    if (status === 4) return 'Stitching Done';
     return 'Processing';
   }
 
@@ -237,6 +244,7 @@ export class PublicOrderComponent implements OnInit {
     if (status === 1) return 'status-active';
     if (status === 2) return 'status-ready';
     if (status === 3) return 'status-delivered';
+    if (status === 4) return 'status-ready';
     return '';
   }
 

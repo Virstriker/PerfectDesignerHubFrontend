@@ -449,6 +449,12 @@ svg.i.mini { width: 15px; height: 15px; }
   border: 1px solid #bfdbfe;
 }
 
+.s-emp-completed {
+  background: #e0e7ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
+}
+
 .s-delivered {
   background: #d1fae5;
   color: #065f46;

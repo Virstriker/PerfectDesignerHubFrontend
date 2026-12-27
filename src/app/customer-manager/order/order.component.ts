@@ -89,7 +89,7 @@ export class OrderComponent implements OnInit {
     const today = new Date();
     const deliveryDate = new Date(order.deliverydate);
     const status = Number(order.orderstatus);
-    return (status === 1 || status === 2) && deliveryDate < today;
+    return (status === 1 || status === 2 || status === 4) && deliveryDate < today;
   }
 
   private formatLocalDate(date: Date): string {
@@ -201,6 +201,8 @@ export class OrderComponent implements OnInit {
       return 'Active';
     } else if (orderstatus == 2) {
       return 'Complete';
+    } else if (orderstatus == 4) {
+      return 'Completed By Employee';
     } else {
       return 'Delivered';
     }
@@ -211,6 +213,8 @@ export class OrderComponent implements OnInit {
       return 's-active';
     } else if (orderstatus == 2) {
       return 's-complete';
+    } else if (orderstatus == 4) {
+      return 's-emp-completed';
     } else {
       return 's-delivered';
     }

@@ -153,6 +153,12 @@ svg.i.mini {
   border: 1px solid #bfdbfe;
 }
 
+.s-emp-completed {
+  background-color: #e0e7ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
+}
+
 .s-delivered {
   background-color: #d1fae5;
   color: #065f46;

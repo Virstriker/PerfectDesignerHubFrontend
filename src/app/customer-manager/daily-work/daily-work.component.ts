@@ -69,13 +69,17 @@ export class DailyWorkComponent implements OnInit {
     workAmount: 0
   };
   getDailyWorkOfEmployee(){
-    if (this.selectedEmployee && this.selectedYear && this.selectedMonth) {
-      this.dailyWorkService.getDailyWorksByMonth(this.selectedEmployee, this.selectedYear, this.selectedMonth).subscribe({
+    const empId = Number(this.selectedEmployee);
+    if (empId > 0 && this.selectedYear && this.selectedMonth) {
+      this.dailyWorkService.getDailyWorksByMonth(empId, Number(this.selectedYear), Number(this.selectedMonth)).subscribe({
         next:(response:ResponseDto)=>{
-          this.workEntries = response.responseObject;
-          this.totalWork = this.workEntries.reduce((sum, entry) => sum + entry.workAmount, 0);
+          this.workEntries = response?.responseObject || [];
+          this.totalWork = this.workEntries.reduce((sum, entry) => sum + Number(entry.workAmount || 0), 0);
         }
       });
+    } else {
+      this.workEntries = [];
+      this.totalWork = 0;
     }
   }
   ngOnInit() {

@@ -4,8 +4,8 @@
     <div class="employee-selector">
       <label for="employee-select">Employee:</label>
       <select id="employee-select" [(ngModel)]="selectedEmployee" (change)="getDailyWorkOfEmployee()">
-        <option value="0">Select Employee</option>
-        <option *ngFor="let emp of employees" [value]="emp.id">
+        <option [ngValue]="0">Select Employee</option>
+        <option *ngFor="let emp of employees" [ngValue]="emp.id">
           #{{emp.id}} — {{emp.employeeName || emp.employeename}}
         </option>
       </select>
@@ -43,33 +43,62 @@
   <!-- Work tables grouped by week -->
   <div class="work-tables" *ngFor="let weekGroup of getGroupedWork()">
     <h3>Week of {{weekGroup.weekStart | date:'dd/MM/yyyy'}}</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Name</th>
-          <th>Date</th>
-          <th>Detail</th>
-          <th>Amount</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let work of weekGroup.work" [ngStyle]="{'background-color': isDebit(work.workAmount) ? 'red' : isCredit(work.workAmount) ? 'green' : 'grey'}">
-          <td>{{work.id}}</td>
-          <td>{{work.name}}</td>
-          <td>{{work.workDate | date:'dd/MM/yyyy'}}</td>
-          <td>{{work.workDetail}}</td>
-          <td>
-            ₹{{work.workAmount}}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+
+    <!-- Desktop table -->
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Date</th>
+            <th>Detail</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let work of weekGroup.work" [ngClass]="isDebit(work.workAmount) ? 'row-debit' : isCredit(work.workAmount) ? 'row-credit' : 'row-neutral'">
+            <td>{{work.id}}</td>
+            <td>{{work.name}}</td>
+            <td>{{work.workDate | date:'dd/MM/yyyy'}}</td>
+            <td class="detail-cell">{{work.workDetail}}</td>
+            <td class="amount-cell">₹{{work.workAmount}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Mobile cards -->
+    <div class="mobile-work-cards">
+      <div
+        class="work-card"
+        *ngFor="let work of weekGroup.work"
+        [ngClass]="isDebit(work.workAmount) ? 'card-debit' : isCredit(work.workAmount) ? 'card-credit' : 'card-neutral'"
+      >
+        <div class="work-card-top">
+          <div class="work-card-meta">
+            <span class="work-card-id">#{{work.id}}</span>
+            <span class="work-card-date">{{work.workDate | date:'dd/MM/yyyy'}}</span>
+          </div>
+          <span class="work-card-amount">
+            {{ isCredit(work.workAmount) ? '+' : '' }}₹{{work.workAmount}}
+          </span>
+        </div>
+        <div class="work-card-detail">{{work.workDetail || (isDebit(work.workAmount) ? 'Withdrawal' : 'Work Entry')}}</div>
+        <div class="work-card-footer">
+          <span class="work-card-name">{{work.name}}</span>
+          <span class="work-card-badge" [ngClass]="isDebit(work.workAmount) ? 'badge-debit' : 'badge-credit'">
+            {{ isDebit(work.workAmount) ? 'Withdrawn' : isCredit(work.workAmount) ? 'Earned' : 'Entry' }}
+          </span>
+        </div>
+      </div>
+    </div>
   </div>
-  <br>
-  <p class="total-amount">
-    Total : ₹{{totalWork}}
-  </p>
+
+  <div class="total-card" *ngIf="selectedEmployee > 0">
+    <span class="total-label">Total</span>
+    <span class="total-amount">₹{{totalWork}}</span>
+  </div>
 
   <!-- Add button -->
   <button class="add-button" (click)="openDialog()">+</button>

@@ -386,6 +386,11 @@ tbody tr:hover {
   background-color: #dbeafe;
 }
 
+.s-emp-completed {
+  color: #3730a3;
+  background-color: #e0e7ff;
+}
+
 .s-delivered {
   color: #047857;
   background-color: #d1fae5;

@@ -162,17 +162,17 @@
 
         <!-- 3-step Progress Bar -->
         <div class="progress-steps">
-          <div class="p-step" [class.done]="ord.orderstatus >= 1">
+          <div class="p-step" [class.done]="getProgressStage(ord.orderstatus) >= 1">
             <span class="dot"></span>
             <small>In Stitching</small>
           </div>
-          <div class="p-line" [class.done]="ord.orderstatus >= 2"></div>
-          <div class="p-step" [class.done]="ord.orderstatus >= 2">
+          <div class="p-line" [class.done]="getProgressStage(ord.orderstatus) >= 2"></div>
+          <div class="p-step" [class.done]="getProgressStage(ord.orderstatus) >= 2">
             <span class="dot"></span>
             <small>Ready</small>
           </div>
-          <div class="p-line" [class.done]="ord.orderstatus >= 3"></div>
-          <div class="p-step" [class.done]="ord.orderstatus >= 3">
+          <div class="p-line" [class.done]="getProgressStage(ord.orderstatus) >= 3"></div>
+          <div class="p-step" [class.done]="getProgressStage(ord.orderstatus) >= 3">
             <span class="dot"></span>
             <small>Delivered</small>
           </div>

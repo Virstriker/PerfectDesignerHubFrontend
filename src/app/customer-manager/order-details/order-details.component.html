@@ -164,6 +164,7 @@
               </span>
               <select [(ngModel)]="order.order.orderstatus" class="inline-edit-select">
                 <option [ngValue]="1">Active</option>
+                <option [ngValue]="4">Completed By Employee</option>
                 <option [ngValue]="2">Completed</option>
                 <option [ngValue]="3">Delivered</option>
               </select>
@@ -188,13 +189,13 @@
             </div>
 
             <!-- Complete Order button -->
-            <button class="btn btn-action-status btn-complete" *ngIf="order.order.orderstatus === 1" (click)="updateOrderStatus(2)">
+            <button class="btn btn-action-status btn-complete" *ngIf="order.order.orderstatus === 1 || order.order.orderstatus === 4" (click)="updateOrderStatus(2)">
               <svg class="i" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-              <span>Complete Order</span>
+              <span>{{ order.order.orderstatus === 4 ? 'Verify & Complete' : 'Complete Order' }}</span>
             </button>
 
-            <!-- Deliver Order button -->
-            <button class="btn btn-action-status btn-deliver" *ngIf="order.order.orderstatus === 2" (click)="askForWhatsAppAndUpdateStatus()">
+            <!-- Deliver Order button (allowed after Completed or Completed By Employee) -->
+            <button class="btn btn-action-status btn-deliver" *ngIf="order.order.orderstatus === 2 || order.order.orderstatus === 4" (click)="askForWhatsAppAndUpdateStatus()">
               <svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 16 14"/></svg>
               <span>Deliver Order</span>
             </button>

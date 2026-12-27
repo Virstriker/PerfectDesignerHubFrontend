@@ -134,8 +134,8 @@
             </div>
           </div>
           <div class="order-card-right">
-            <span class="status-pill" [ngClass]="order.orderstatus == 1 ? 's-active' : order.orderstatus == 2 ? 's-completed' : 's-delivered'">
-              {{ order.orderstatus == 1 ? 'Active' : order.orderstatus == 2 ? 'Completed' : 'Delivered' }}
+            <span class="status-pill" [ngClass]="order.orderstatus == 1 ? 's-active' : order.orderstatus == 2 ? 's-completed' : order.orderstatus == 4 ? 's-emp-completed' : 's-delivered'">
+              {{ order.orderstatus == 1 ? 'Active' : order.orderstatus == 2 ? 'Completed' : order.orderstatus == 4 ? 'Completed By Employee' : 'Delivered' }}
             </span>
             <svg class="i chevron-right" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
           </div>

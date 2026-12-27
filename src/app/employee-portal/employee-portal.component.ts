@@ -141,10 +141,11 @@ export class EmployeePortalComponent implements OnInit {
   activeTab: 'orders' | 'ledger' = 'orders';
 
   // Assigned Orders state
-  orderStatusFilter: '1' | '2' | '3' | 'all' = '1';
+  orderStatusFilter: '1' | '4' | 'all' = '1';
   orders: AssignedOrder[] = [];
   ordersLoading = false;
   ordersError = '';
+  completingOrderId: number | null = null;
   expandedMeasurements = new Set<number>();
 
   // Ledger state
@@ -262,9 +263,31 @@ export class EmployeePortalComponent implements OnInit {
     }
   }
 
-  setOrderFilter(filter: '1' | '2' | '3' | 'all'): void {
+  setOrderFilter(filter: '1' | '4' | 'all'): void {
     this.orderStatusFilter = filter;
     this.loadOrders();
+  }
+
+  markOrderComplete(ord: AssignedOrder): void {
+    if (!this.employee || ord.orderstatus !== 1 || this.completingOrderId !== null) return;
+    if (!confirm(`Mark Order #${ord.id} (${ord.customer}) as Completed By Employee?`)) return;
+
+    this.completingOrderId = ord.id;
+    this.ordersError = '';
+    this.dailyWorkService.completePublicEmployeeOrder(this.employee.id, ord.id).subscribe({
+      next: (res: ResponseDto) => {
+        this.completingOrderId = null;
+        if (res?.isSuccess) {
+          this.loadOrders();
+        } else {
+          this.ordersError = res?.message || 'Could not mark order as complete.';
+        }
+      },
+      error: (err) => {
+        this.completingOrderId = null;
+        this.ordersError = err?.error?.message || 'Could not mark order as complete. Please try again.';
+      }
+    });
   }
 
   loadOrders(): void {
@@ -359,6 +382,7 @@ export class EmployeePortalComponent implements OnInit {
     if (status === 1) return 'Active';
     if (status === 2) return 'Completed';
     if (status === 3) return 'Delivered';
+    if (status === 4) return 'Completed By Employee';
     return 'Unknown';
   }
 
@@ -366,6 +390,7 @@ export class EmployeePortalComponent implements OnInit {
     if (status === 1) return 'pill-active';
     if (status === 2) return 'pill-complete';
     if (status === 3) return 'pill-delivered';
+    if (status === 4) return 'pill-emp-complete';
     return '';
   }
 

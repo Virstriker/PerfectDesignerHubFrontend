@@ -170,13 +170,14 @@ export class OrderDetailsComponent implements OnInit {
     const delivery = new Date(this.order.order.deliverydate);
     delivery.setHours(0, 0, 0, 0);
     const status = Number(this.order.order.orderstatus);
-    return (status === 1 || status === 2) && delivery < today;
+    return (status === 1 || status === 2 || status === 4) && delivery < today;
   }
 
   getStatusText(status: number): string {
     if (status === 1) return 'Active';
     if (status === 2) return 'Completed';
     if (status === 3) return 'Delivered';
+    if (status === 4) return 'Completed By Employee';
     return 'Unknown';
   }
 
@@ -184,6 +185,7 @@ export class OrderDetailsComponent implements OnInit {
     if (status === 1) return 's-active';
     if (status === 2) return 's-completed';
     if (status === 3) return 's-delivered';
+    if (status === 4) return 's-emp-completed';
     return '';
   }
 

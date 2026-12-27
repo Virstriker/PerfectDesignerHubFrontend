@@ -52,4 +52,8 @@ export class DailyWorkService {
   getPublicEmployeeOrders(id: number, status: string = 'all'): Observable<ResponseDto> {
     return this.http.get<ResponseDto>(`${this.constant.pdfUrl}public/employees/${id}/orders?status=${status}`);
   }
+
+  completePublicEmployeeOrder(employeeId: number, orderId: number): Observable<ResponseDto> {
+    return this.http.put<ResponseDto>(`${this.constant.pdfUrl}public/employees/${employeeId}/orders/${orderId}/complete`, {});
+  }
 }

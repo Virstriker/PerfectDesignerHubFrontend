@@ -1,7 +1,18 @@
+:host {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
 .container {
   padding: 20px;
   position: relative;
   min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+  box-sizing: border-box;
   background:
     radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.1) 0%, transparent 50%),
     radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.1) 0%, transparent 50%),
@@ -202,27 +213,42 @@
   100% { transform: rotate(360deg); }
 }
 
+.work-tables {
+  width: 100%;
+  max-width: 100%;
+  margin-bottom: 20px;
+  box-sizing: border-box;
+}
+
+.work-tables h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
 .table-container {
   background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
   overflow-x: auto;
   width: 100%;
-  margin: 15px 0;
+  max-width: 100%;
+  margin: 10px 0;
+  box-sizing: border-box;
 }
 
 table {
   width: 100%;
-  min-width: 720px;
+  min-width: 600px;
   border-collapse: collapse;
   margin-bottom: 0;
   border-radius: 8px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
   table-layout: fixed;
 }
 
 th, td {
-  padding: 12px 15px;
+  padding: 12px 14px;
   text-align: left;
   border-bottom: 1px solid #dee2e6;
   white-space: nowrap;
@@ -230,30 +256,158 @@ th, td {
   text-overflow: ellipsis;
 }
 
-/* Column width specifications */
-th:nth-child(1), td:nth-child(1) { width: 8%; }  /* ID */
-th:nth-child(2), td:nth-child(2) { width: 15%; } /* Customer Name */
-th:nth-child(3), td:nth-child(3) { width: 25%; } /* Detail */
-th:nth-child(4), td:nth-child(4) { width: 12%; } /* Order Date */
-th:nth-child(5), td:nth-child(5) { width: 12%; } /* Delivery Date */
-th:nth-child(6), td:nth-child(6) { width: 12%; } /* Amount */
-th:nth-child(7), td:nth-child(7) { width: 16%; } /* Status */
+/* 5-column widths: ID | Name | Date | Detail | Amount */
+th:nth-child(1), td:nth-child(1) { width: 10%; }
+th:nth-child(2), td:nth-child(2) { width: 20%; }
+th:nth-child(3), td:nth-child(3) { width: 16%; }
+th:nth-child(4), td:nth-child(4) { width: 36%; }
+th:nth-child(5), td:nth-child(5) { width: 18%; text-align: right; }
 
-td{
+.detail-cell {
+  white-space: normal;
+  word-break: break-word;
+}
+
+.amount-cell {
+  font-weight: 700;
+}
+
+.row-credit { background-color: #15803d; }
+.row-debit { background-color: #b91c1c; }
+.row-neutral { background-color: #4b5563; }
+
+td {
   color: white;
 }
 th {
   background: #f8f9fa;
   font-weight: 600;
+  color: #1e293b;
 }
 
 tr {
-  border-bottom: 1px solid gray;
-  transition: background-color 0.3s ease;
+  border-bottom: 1px solid rgba(255,255,255,0.2);
+  transition: opacity 0.2s ease;
 }
 
-tr:hover {
-  background-color: #f8f9fa;
+tbody tr:hover {
+  opacity: 0.94;
+}
+
+/* Mobile work cards (hidden on desktop) */
+.mobile-work-cards {
+  display: none;
+}
+
+.work-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  border-left: 5px solid #64748b;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.work-card.card-credit { border-left-color: #16a34a; }
+.work-card.card-debit { border-left-color: #dc2626; }
+.work-card.card-neutral { border-left-color: #64748b; }
+
+.work-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.work-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.work-card-id {
+  background: #f1f5f9;
+  color: #334155;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.work-card-amount {
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.card-credit .work-card-amount { color: #15803d; }
+.card-debit .work-card-amount { color: #dc2626; }
+.card-neutral .work-card-amount { color: #334155; }
+
+.work-card-detail {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #1e293b;
+  word-break: break-word;
+  line-height: 1.4;
+}
+
+.work-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px dashed #e2e8f0;
+}
+
+.work-card-name {
+  font-size: 12.5px;
+  color: #475569;
+  font-weight: 500;
+}
+
+.work-card-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.badge-credit {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-debit {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.total-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 14px 18px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  margin-top: 8px;
+  box-sizing: border-box;
+}
+
+.total-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .add-button {
@@ -431,11 +585,37 @@ tr:hover {
 
 /* Filter Layout - Mobile View */
 @media (max-width: 768px) {
+  .container {
+    padding: 12px 12px 180px;
+  }
+
   .selector-container {
+    padding: 16px;
+    margin-bottom: 20px;
     flex-direction: column;
     align-items: stretch;
     gap: 15px;
     flex-wrap: wrap;
+  }
+
+  .table-container {
+    display: none;
+  }
+
+  .mobile-work-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .emp-actions-bar {
+    width: 100%;
+  }
+
+  .emp-action-btn {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 
   .employee-selector {
@@ -516,4 +696,6 @@ tr:hover {
   font-size: 12px;
   color: #059669;
   font-weight: 600;
+  word-break: break-all;
+  width: 100%;
 }

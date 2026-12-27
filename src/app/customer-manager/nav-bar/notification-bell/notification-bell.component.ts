@@ -212,11 +212,16 @@ export class NotificationBellComponent implements OnInit, OnDestroy {
     if (Number(status) === 2) {
       return 'Complete';
     }
+    if (Number(status) === 4) {
+      return 'Completed By Employee';
+    }
     return 'Active';
   }
 
   getOrderStatusClass(status: number): string {
-    return Number(status) === 2 ? 'status-complete' : 'status-active';
+    if (Number(status) === 2) return 'status-complete';
+    if (Number(status) === 4) return 'status-emp-complete';
+    return 'status-active';
   }
 
   getDaysLabel(daysDiff: number): string {
