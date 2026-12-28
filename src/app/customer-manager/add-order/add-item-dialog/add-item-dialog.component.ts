@@ -41,8 +41,29 @@ export class AddItemDialogComponent implements OnChanges {
   // Options for Top
   topOptions: string[] = ['Blouse', 'Kurti', 'OnePiece', 'ShortTop', 'Frok', 'Dress', 'Kfatan', 'SimpleSalvar', 'Shrug', 'Blazer', 'peplem', 'CropTop'];
   styleOptions: string[] = ['PrincessCut', 'PrincessCut(Pad)', 'Katori', '4Gents', 'SabiyaSachi'];
-  neckDesignOptions: string[] = ['A.Work', 'A.Whatsapp', 'MP'];
-  backNeckDesignOptions: string[] = ['A.Work', 'A.Whatsapp', 'MP', 'Pack'];
+  neckDesignOptions: string[] = [
+    'A.Work',
+    'A.Whatsapp',
+    'MP',
+    'Round Neck',
+    'Pan Neck',
+    'V Neck',
+    'Panchkon(Pentagon) Neck',
+    'Boat Neck',
+    'Stand Neck'
+  ];
+  backNeckDesignOptions: string[] = [
+    'A.Work',
+    'A.Whatsapp',
+    'MP',
+    'Pack',
+    'Round Neck',
+    'Pan Neck',
+    'V Neck',
+    'Panchkon(Pentagon) Neck',
+    'Boat Neck',
+    'Stand Neck'
+  ];
   neckNumbers: number[] = Array.from({ length: 200 }, (_, i) => i + 1);
   sleeveOptions: string[] = ['Cape', 'Elbow', '3/4th', 'Full'];
 
