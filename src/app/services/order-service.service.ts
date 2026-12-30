@@ -186,9 +186,10 @@ export class OrderServiceService {
   // ---------- Admin Employee Assignment ----------
   assignOrderEmployees(orderId: number, payload: {
     assignedemployeeid?: number | null;
+    employeenote?: string | null;
     applyToAllItems?: boolean;
-    topAssignments?: Array<{ id: number; assignedemployeeid: number | null }>;
-    bottomAssignments?: Array<{ id: number; assignedemployeeid: number | null }>;
+    topAssignments?: Array<{ id: number; assignedemployeeid: number | null; employeenote?: string | null }>;
+    bottomAssignments?: Array<{ id: number; assignedemployeeid: number | null; employeenote?: string | null }>;
   }): Observable<ResponseDto> {
     return this.http.put<ResponseDto>(`${this.baseOrderUrl}/${orderId}/assign`, payload, { headers: this.getAuthHeaders() });
   }

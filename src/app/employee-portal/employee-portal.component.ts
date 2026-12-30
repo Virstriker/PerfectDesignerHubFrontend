@@ -35,6 +35,7 @@ interface AssignedOrder {
   assignmentScope: 'whole' | 'items';
   totalItemsInOrder: number;
   assignedItemCount: number;
+  employeenote?: string | null;
   tops: any[];
   bottoms: any[];
   measurements: Record<string, any> | null;

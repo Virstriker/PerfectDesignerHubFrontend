@@ -61,6 +61,7 @@ export class OrderFormComponent implements OnInit, OnChanges {
       samplegiven: false,
       samplecount: 0,
       assignedemployeeid: null,
+      employeenote: null,
       totalprice: 0,
       orderstatus: 1
     },
@@ -79,6 +80,19 @@ export class OrderFormComponent implements OnInit, OnChanges {
   customerSearchTerm = '';
   filteredCustomerIds: any[] = [];
   isDropdownOpen = false;
+
+  showAssignNoteDialog = false;
+  assignNoteDraft = '';
+  pendingAssignment: {
+    scope: 'order' | 'top' | 'bottom';
+    employeeId: number;
+    employeeName: string;
+    item?: TopItem | BottomItem;
+    itemLabel?: string;
+    previousEmployeeId: number | null;
+    previousNote: string | null;
+    isEditingNoteOnly?: boolean;
+  } | null = null;
 
   constructor(
     private customerService: CustomerServiceService,
@@ -115,6 +129,128 @@ export class OrderFormComponent implements OnInit, OnChanges {
     return found ? found.employeeName : `#${id}`;
   }
 
+  onOrderEmployeeChange(empId: number | null) {
+    const prevEmpId = this.order.order.assignedemployeeid ? Number(this.order.order.assignedemployeeid) : null;
+    const prevNote = this.order.order.employeenote || null;
+    const nextEmpId = empId ? Number(empId) : null;
+
+    if (nextEmpId === null) {
+      this.order.order.assignedemployeeid = null;
+      this.order.order.employeenote = null;
+      return;
+    }
+
+    // Update model first so Angular resets the native <select> cleanly if cancelled
+    this.order.order.assignedemployeeid = nextEmpId;
+    this.pendingAssignment = {
+      scope: 'order',
+      employeeId: nextEmpId,
+      employeeName: this.getEmployeeName(nextEmpId),
+      previousEmployeeId: prevEmpId,
+      previousNote: prevNote,
+      isEditingNoteOnly: false
+    };
+    this.assignNoteDraft = prevEmpId === nextEmpId ? (prevNote || '') : '';
+    this.showAssignNoteDialog = true;
+  }
+
+  onItemEmployeeChange(type: 'top' | 'bottom', item: TopItem | BottomItem, empId: number | null) {
+    const prevEmpId = item.assignedemployeeid ? Number(item.assignedemployeeid) : null;
+    const prevNote = item.employeenote || null;
+    const nextEmpId = empId ? Number(empId) : null;
+
+    if (nextEmpId === null) {
+      item.assignedemployeeid = null;
+      item.employeenote = null;
+      return;
+    }
+
+    // Update model first so Angular resets the native <select> cleanly if cancelled
+    item.assignedemployeeid = nextEmpId;
+    this.pendingAssignment = {
+      scope: type,
+      employeeId: nextEmpId,
+      employeeName: this.getEmployeeName(nextEmpId),
+      item,
+      itemLabel: item.item,
+      previousEmployeeId: prevEmpId,
+      previousNote: prevNote,
+      isEditingNoteOnly: false
+    };
+    this.assignNoteDraft = prevEmpId === nextEmpId ? (prevNote || '') : '';
+    this.showAssignNoteDialog = true;
+  }
+
+  openEditAssignNote(scope: 'order' | 'top' | 'bottom', item?: TopItem | BottomItem) {
+    if (scope === 'order') {
+      const empId = this.order.order.assignedemployeeid ? Number(this.order.order.assignedemployeeid) : null;
+      if (!empId) return;
+      const currentNote = this.order.order.employeenote || null;
+      this.pendingAssignment = {
+        scope: 'order',
+        employeeId: empId,
+        employeeName: this.getEmployeeName(empId),
+        previousEmployeeId: empId,
+        previousNote: currentNote,
+        isEditingNoteOnly: true
+      };
+      this.assignNoteDraft = currentNote || '';
+      this.showAssignNoteDialog = true;
+      return;
+    }
+
+    if (!item) return;
+    const empId = item.assignedemployeeid ? Number(item.assignedemployeeid) : null;
+    if (!empId) return;
+    const currentNote = item.employeenote || null;
+    this.pendingAssignment = {
+      scope,
+      employeeId: empId,
+      employeeName: this.getEmployeeName(empId),
+      item,
+      itemLabel: item.item,
+      previousEmployeeId: empId,
+      previousNote: currentNote,
+      isEditingNoteOnly: true
+    };
+    this.assignNoteDraft = currentNote || '';
+    this.showAssignNoteDialog = true;
+  }
+
+  cancelAssignNoteDialog() {
+    if (this.pendingAssignment) {
+      const pa = this.pendingAssignment;
+      if (pa.scope === 'order') {
+        this.order.order.assignedemployeeid = pa.previousEmployeeId;
+        this.order.order.employeenote = pa.previousNote;
+      } else if (pa.item) {
+        pa.item.assignedemployeeid = pa.previousEmployeeId;
+        pa.item.employeenote = pa.previousNote;
+      }
+    }
+    this.showAssignNoteDialog = false;
+    this.pendingAssignment = null;
+    this.assignNoteDraft = '';
+  }
+
+  confirmAssignNoteDialog() {
+    if (!this.pendingAssignment) return;
+    const pa = this.pendingAssignment;
+    const cleanNote = this.assignNoteDraft.trim() || null;
+
+    if (pa.scope === 'order') {
+      this.order.order.assignedemployeeid = pa.employeeId;
+      this.order.order.employeenote = cleanNote;
+    } else if (pa.item) {
+      pa.item.assignedemployeeid = pa.employeeId;
+      pa.item.employeenote = cleanNote;
+    }
+
+    this.showAssignNoteDialog = false;
+    this.pendingAssignment = null;
+    this.assignNoteDraft = '';
+  }
+
   onSampleToggle() {
     if (this.order.order.samplegiven) {
       if (!this.order.order.samplecount || this.order.order.samplecount < 1) {
@@ -143,6 +279,7 @@ export class OrderFormComponent implements OnInit, OnChanges {
       copy.order.samplegiven = Boolean(copy.order.samplegiven) || Number(copy.order.samplecount) > 0;
       copy.order.samplecount = copy.order.samplegiven ? Math.max(1, Number(copy.order.samplecount) || 1) : 0;
       copy.order.assignedemployeeid = copy.order.assignedemployeeid ? Number(copy.order.assignedemployeeid) : null;
+      copy.order.employeenote = copy.order.employeenote || null;
       this.order = copy;
       this.calculateTotalPrice();
     }
@@ -219,6 +356,9 @@ export class OrderFormComponent implements OnInit, OnChanges {
         this.order.tops[this.editingItemIndex] = {
           ...(existing?.id ? { id: existing.id } : {}),
           ...(existing?.ordertableid ? { ordertableid: existing.ordertableid } : {}),
+          ...(existing?.assignedemployeeid !== undefined ? { assignedemployeeid: existing.assignedemployeeid } : {}),
+          ...(existing?.assignedemployeename !== undefined ? { assignedemployeename: existing.assignedemployeename } : {}),
+          ...(existing?.employeenote !== undefined ? { employeenote: existing.employeenote } : {}),
           ...(event.item as TopItem)
         };
       } else {
@@ -226,6 +366,9 @@ export class OrderFormComponent implements OnInit, OnChanges {
         this.order.bottoms[this.editingItemIndex] = {
           ...(existing?.id ? { id: existing.id } : {}),
           ...(existing?.ordertableid ? { ordertableid: existing.ordertableid } : {}),
+          ...(existing?.assignedemployeeid !== undefined ? { assignedemployeeid: existing.assignedemployeeid } : {}),
+          ...(existing?.assignedemployeename !== undefined ? { assignedemployeename: existing.assignedemployeename } : {}),
+          ...(existing?.employeenote !== undefined ? { employeenote: existing.employeenote } : {}),
           ...(event.item as BottomItem)
         };
       }
@@ -320,6 +463,19 @@ export class OrderFormComponent implements OnInit, OnChanges {
     payload.order.samplegiven = Boolean(payload.order.samplegiven);
     payload.order.samplecount = payload.order.samplegiven ? Math.max(1, Number(payload.order.samplecount) || 1) : 0;
     payload.order.assignedemployeeid = payload.order.assignedemployeeid ? Number(payload.order.assignedemployeeid) : null;
+    payload.order.employeenote = payload.order.assignedemployeeid
+      ? (String(payload.order.employeenote || '').trim() || null)
+      : null;
+    payload.tops = (payload.tops || []).map(t => ({
+      ...t,
+      assignedemployeeid: t.assignedemployeeid ? Number(t.assignedemployeeid) : null,
+      employeenote: t.assignedemployeeid ? (String(t.employeenote || '').trim() || null) : null
+    }));
+    payload.bottoms = (payload.bottoms || []).map(b => ({
+      ...b,
+      assignedemployeeid: b.assignedemployeeid ? Number(b.assignedemployeeid) : null,
+      employeenote: b.assignedemployeeid ? (String(b.employeenote || '').trim() || null) : null
+    }));
     this.calculateTotalPrice();
     payload.order.totalprice = this.order.order.totalprice;
 

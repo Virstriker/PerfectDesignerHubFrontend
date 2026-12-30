@@ -31,6 +31,7 @@ export interface Customer {
   samplecount?: number;
   assignedemployeeid?: number | null;
   assignedemployeename?: string | null;
+  employeenote?: string | null;
   id: number;
   orderdate: string;
   orderstatus: number;

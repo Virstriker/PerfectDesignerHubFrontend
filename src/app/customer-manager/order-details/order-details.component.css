@@ -1391,3 +1391,185 @@ svg.i.mini {
   max-width: 210px;
   cursor: pointer;
 }
+
+/* Employee Assignment Note Preview & Modal */
+.emp-note-preview {
+  margin-top: -2px;
+}
+
+.emp-note-content {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-left: 3px solid #d97706;
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.emp-note-icon {
+  color: #d97706;
+  font-size: 13px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.emp-note-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.emp-note-body small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #92400e;
+  margin-bottom: 2px;
+}
+
+.emp-note-body p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #78350f;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.4;
+}
+
+.item-emp-note-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.item-emp-note-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-left: 3px solid #d97706;
+  border-radius: 8px;
+  padding: 6px 9px;
+  font-size: 12px;
+  color: #78350f;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.35;
+}
+
+.item-emp-note-text i {
+  color: #d97706;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.btn-note-link {
+  background: none;
+  border: 0;
+  padding: 2px 4px;
+  color: #4338ca;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.btn-note-link:hover {
+  text-decoration: underline;
+}
+
+.add-note-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #64748b;
+  padding: 2px 0;
+}
+
+.add-note-trigger:hover {
+  color: #4338ca;
+  text-decoration: none;
+}
+
+.assign-note-modal {
+  max-width: 440px;
+}
+
+.modal-icon-note {
+  font-size: 19px;
+  color: #d97706;
+}
+
+.assign-note-target {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f1f5f9;
+  color: #334155;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 12.5px;
+  margin-bottom: 12px;
+}
+
+.assign-note-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 6px;
+}
+
+.assign-note-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  color: #0f172a;
+  resize: vertical;
+  min-height: 96px;
+  outline: none;
+}
+
+.assign-note-textarea:focus {
+  border-color: #4338ca;
+  box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.14);
+}
+
+.assign-note-counter {
+  margin-top: 5px;
+  text-align: right;
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.btn-assign-save {
+  background: #4338ca;
+  border: none;
+  color: #ffffff;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-assign-save:hover:not(:disabled) {
+  background: #3730a3;
+}
+
+.btn-assign-save:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

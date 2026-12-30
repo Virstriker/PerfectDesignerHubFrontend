@@ -113,6 +113,14 @@
           </span>
         </div>
 
+        <div class="emp-note-banner" *ngIf="ord.employeenote">
+          <div class="emp-note-title">
+            <i class="bi bi-sticky-fill"></i>
+            <span>Shop Note</span>
+          </div>
+          <div class="emp-note-text">{{ ord.employeenote }}</div>
+        </div>
+
         <!-- Assigned Garment Items (NO PRICES SHOWN) -->
         <div class="items-wrap">
           <!-- Tops -->
@@ -137,6 +145,12 @@
             </div>
             <div class="item-note" *ngIf="item.detail">
               <i class="bi bi-chat-left-text"></i> {{ item.detail }}
+            </div>
+            <div class="item-emp-note" *ngIf="item.employeenote">
+              <i class="bi bi-sticky-fill"></i>
+              <div>
+                <strong>Note:</strong> {{ item.employeenote }}
+              </div>
             </div>
             <div class="item-photos" *ngIf="item.clothimage || item.designimage">
               <div class="photo-box" *ngIf="item.clothimage" (click)="openImagePreview(item.clothimage)">
@@ -163,6 +177,12 @@
             </div>
             <div class="item-note" *ngIf="item.detail">
               <i class="bi bi-chat-left-text"></i> {{ item.detail }}
+            </div>
+            <div class="item-emp-note" *ngIf="item.employeenote">
+              <i class="bi bi-sticky-fill"></i>
+              <div>
+                <strong>Note:</strong> {{ item.employeenote }}
+              </div>
             </div>
             <div class="item-photos" *ngIf="item.designimage">
               <div class="photo-box" (click)="openImagePreview(item.designimage)">

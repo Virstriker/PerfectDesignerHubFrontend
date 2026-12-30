@@ -9,6 +9,7 @@ export interface Order {
     samplecount?: number;
     assignedemployeeid?: number | null;
     assignedemployeename?: string | null;
+    employeenote?: string | null;
     totalprice: number;
     orderstatus: number;
 }
@@ -40,6 +41,7 @@ export interface TopItem {
     price: number;
     assignedemployeeid?: number | null;
     assignedemployeename?: string | null;
+    employeenote?: string | null;
 }
 
 export interface BottomItem {
@@ -54,6 +56,7 @@ export interface BottomItem {
     price: number;
     assignedemployeeid?: number | null;
     assignedemployeename?: string | null;
+    employeenote?: string | null;
 }
 
 export interface addOrderDto {

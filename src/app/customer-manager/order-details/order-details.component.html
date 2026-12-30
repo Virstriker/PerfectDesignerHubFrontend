@@ -156,6 +156,23 @@
               </div>
             </div>
 
+            <!-- Employee Note (Whole Order) -->
+            <div class="emp-note-preview" *ngIf="order.order.assignedemployeeid || order.order.employeenote">
+              <div class="emp-note-content" *ngIf="order.order.employeenote; else addOrderNoteTpl">
+                <i class="bi bi-sticky-fill emp-note-icon"></i>
+                <div class="emp-note-body">
+                  <small>Note for employee</small>
+                  <p>{{ order.order.employeenote }}</p>
+                </div>
+                <button type="button" class="btn-note-link" *ngIf="order.order.assignedemployeeid" (click)="openEditAssignNote('order')">Edit</button>
+              </div>
+              <ng-template #addOrderNoteTpl>
+                <button type="button" class="btn-note-link add-note-trigger" (click)="openEditAssignNote('order')">
+                  <i class="bi bi-plus-circle"></i> Add employee note
+                </button>
+              </ng-template>
+            </div>
+
             <!-- Status selector if editing -->
             <div class="meta-row" *ngIf="isEditing">
               <span class="meta-label">
@@ -362,6 +379,22 @@
                   </select>
                 </div>
 
+                <!-- Item Employee Note -->
+                <div class="item-emp-note-row" *ngIf="item.assignedemployeeid || item.employeenote">
+                  <ng-container *ngIf="item.employeenote; else addTopNoteTpl">
+                    <div class="item-emp-note-text">
+                      <i class="bi bi-sticky-fill"></i>
+                      <span>{{ item.employeenote }}</span>
+                    </div>
+                    <button type="button" class="btn-note-link" *ngIf="item.assignedemployeeid" (click)="openEditAssignNote('top', item)">Edit</button>
+                  </ng-container>
+                  <ng-template #addTopNoteTpl>
+                    <button type="button" class="btn-note-link add-note-trigger" (click)="openEditAssignNote('top', item)">
+                      <i class="bi bi-plus-circle"></i> Add note
+                    </button>
+                  </ng-template>
+                </div>
+
                 <!-- Card Footer Actions (Visible only when editing) -->
                 <div class="garment-card-footer" *ngIf="isEditing">
                   <div class="card-edit-actions">
@@ -442,6 +475,22 @@
                   </select>
                 </div>
 
+                <!-- Item Employee Note -->
+                <div class="item-emp-note-row" *ngIf="item.assignedemployeeid || item.employeenote">
+                  <ng-container *ngIf="item.employeenote; else addBottomNoteTpl">
+                    <div class="item-emp-note-text">
+                      <i class="bi bi-sticky-fill"></i>
+                      <span>{{ item.employeenote }}</span>
+                    </div>
+                    <button type="button" class="btn-note-link" *ngIf="item.assignedemployeeid" (click)="openEditAssignNote('bottom', item)">Edit</button>
+                  </ng-container>
+                  <ng-template #addBottomNoteTpl>
+                    <button type="button" class="btn-note-link add-note-trigger" (click)="openEditAssignNote('bottom', item)">
+                      <i class="bi bi-plus-circle"></i> Add note
+                    </button>
+                  </ng-template>
+                </div>
+
                 <!-- Card Footer Actions (Visible only when editing) -->
                 <div class="garment-card-footer" *ngIf="isEditing">
                   <div class="card-edit-actions">
@@ -515,6 +564,43 @@
         <button class="btn btn-wa-send" (click)="closeWhatsAppDialog(true)">
           <i class="fab fa-whatsapp"></i>
           <span>Yes, send bill</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assign Employee Note Modal -->
+  <div class="dialog-overlay" *ngIf="showAssignNoteDialog && pendingAssignment" (click)="cancelAssignNoteDialog()">
+    <div class="dialog-content assign-note-modal" (click)="$event.stopPropagation()">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <i class="bi bi-sticky-fill modal-icon-note"></i>
+          <h3>{{ pendingAssignment.isEditingNoteOnly ? ('Note for ' + pendingAssignment.employeeName) : ('Assign to ' + pendingAssignment.employeeName) }}</h3>
+        </div>
+        <button type="button" class="modal-close-btn" (click)="cancelAssignNoteDialog()" [disabled]="assignNoteSaving">&times;</button>
+      </div>
+      <div class="modal-body-text">
+        <div class="assign-note-target">
+          <span>Target:</span>
+          <strong>{{ pendingAssignment.scope === 'order' ? 'Whole Order' : pendingAssignment.itemLabel }}</strong>
+        </div>
+        <label for="orderAssignNoteInput" class="assign-note-label">Note / Instructions for Employee (Optional)</label>
+        <textarea
+          id="orderAssignNoteInput"
+          class="assign-note-textarea"
+          [(ngModel)]="assignNoteDraft"
+          maxlength="1000"
+          rows="4"
+          placeholder="Add instructions or note for employee (optional)..."
+          (keydown.control.enter)="confirmAssignNoteDialog()"
+          autofocus
+        ></textarea>
+        <div class="assign-note-counter">{{ assignNoteDraft.length }} / 1000</div>
+      </div>
+      <div class="modal-actions-row">
+        <button type="button" class="btn btn-ghost" (click)="cancelAssignNoteDialog()" [disabled]="assignNoteSaving">Cancel</button>
+        <button type="button" class="btn btn-assign-save" (click)="confirmAssignNoteDialog()" [disabled]="assignNoteSaving">
+          {{ assignNoteSaving ? 'Saving...' : (pendingAssignment.isEditingNoteOnly ? 'Save Note' : 'Assign') }}
         </button>
       </div>
     </div>

@@ -31,6 +31,7 @@ export class OrderDetailsComponent implements OnInit {
       samplecount: 0,
       assignedemployeeid: null,
       assignedemployeename: null,
+      employeenote: null,
       totalprice: 0,
       orderstatus: 0,
       phonenumber: 0
@@ -53,6 +54,21 @@ export class OrderDetailsComponent implements OnInit {
   showImagePopup = false;
   toastMessage: string = '';
   private toastTimeout: ReturnType<typeof setTimeout> | null = null;
+
+  showAssignNoteDialog = false;
+  assignNoteDraft = '';
+  assignNoteSaving = false;
+  pendingAssignment: {
+    scope: 'order' | 'top' | 'bottom';
+    employeeId: number;
+    employeeName: string;
+    item?: TopItem | BottomItem;
+    itemLabel?: string;
+    previousEmployeeId: number | null;
+    previousEmployeeName: string | null;
+    previousNote: string | null;
+    isEditingNoteOnly?: boolean;
+  } | null = null;
 
   constructor(
     private orderService: OrderServiceService,
@@ -109,54 +125,239 @@ export class OrderDetailsComponent implements OnInit {
   }
 
   onOrderEmployeeChange(empId: number | null): void {
-    this.order.order.assignedemployeeid = empId ? Number(empId) : null;
-    this.order.order.assignedemployeename = empId ? this.getEmployeeName(empId) : null;
-    if (!this.isEditing) {
-      this.orderService.assignOrderEmployees(this.orderId, {
-        assignedemployeeid: this.order.order.assignedemployeeid
-      }).subscribe({
-        next: (res: ResponseDto) => {
-          if (res.isSuccess && res.responseObject) {
-            this.order = res.responseObject;
-            this.showToast(
-              this.order.order.assignedemployeename
-                ? `Order assigned to ${this.order.order.assignedemployeename}`
-                : 'Order unassigned'
-            );
-          } else {
-            this.showToast(res.message || 'Could not update assignment');
+    const prevEmpId = this.order.order.assignedemployeeid ? Number(this.order.order.assignedemployeeid) : null;
+    const prevEmpName = this.order.order.assignedemployeename || null;
+    const prevNote = this.order.order.employeenote || null;
+    const nextEmpId = empId ? Number(empId) : null;
+
+    if (nextEmpId === null) {
+      this.order.order.assignedemployeeid = null;
+      this.order.order.assignedemployeename = null;
+      this.order.order.employeenote = null;
+
+      if (!this.isEditing) {
+        this.orderService.assignOrderEmployees(this.orderId, {
+          assignedemployeeid: null,
+          employeenote: null
+        }).subscribe({
+          next: (res: ResponseDto) => {
+            if (res.isSuccess && res.responseObject) {
+              this.order = res.responseObject;
+              this.showToast('Order unassigned');
+            } else {
+              this.order.order.assignedemployeeid = prevEmpId;
+              this.order.order.assignedemployeename = prevEmpName;
+              this.order.order.employeenote = prevNote;
+              this.showToast(res.message || 'Could not update assignment');
+            }
+          },
+          error: () => {
+            this.order.order.assignedemployeeid = prevEmpId;
+            this.order.order.assignedemployeename = prevEmpName;
+            this.order.order.employeenote = prevNote;
+            this.showToast('Failed to update order assignment');
           }
-        },
-        error: () => this.showToast('Failed to update order assignment')
-      });
+        });
+      }
+      return;
     }
+
+    const nextEmpName = this.getEmployeeName(nextEmpId);
+    // Update model first so Angular resets the native <select> cleanly if cancelled
+    this.order.order.assignedemployeeid = nextEmpId;
+    this.order.order.assignedemployeename = nextEmpName;
+    this.pendingAssignment = {
+      scope: 'order',
+      employeeId: nextEmpId,
+      employeeName: nextEmpName,
+      previousEmployeeId: prevEmpId,
+      previousEmployeeName: prevEmpName,
+      previousNote: prevNote,
+      isEditingNoteOnly: false
+    };
+    this.assignNoteDraft = prevEmpId === nextEmpId ? (prevNote || '') : '';
+    this.showAssignNoteDialog = true;
   }
 
   onItemEmployeeChange(type: 'top' | 'bottom', item: TopItem | BottomItem, empId: number | null): void {
+    const prevEmpId = item.assignedemployeeid ? Number(item.assignedemployeeid) : null;
+    const prevEmpName = item.assignedemployeename || null;
+    const prevNote = item.employeenote || null;
     const normalized = empId ? Number(empId) : null;
-    item.assignedemployeeid = normalized;
-    item.assignedemployeename = normalized ? this.getEmployeeName(normalized) : null;
 
-    if (!this.isEditing && item.id) {
-      const payload = type === 'top'
-        ? { topAssignments: [{ id: item.id, assignedemployeeid: normalized }] }
-        : { bottomAssignments: [{ id: item.id, assignedemployeeid: normalized }] };
+    if (normalized === null) {
+      item.assignedemployeeid = null;
+      item.assignedemployeename = null;
+      item.employeenote = null;
 
-      this.orderService.assignOrderEmployees(this.orderId, payload).subscribe({
-        next: (res: ResponseDto) => {
-          if (res.isSuccess && res.responseObject) {
-            this.order = res.responseObject;
-            const effName = normalized
-              ? this.getEmployeeName(normalized)
-              : (this.order.order.assignedemployeename || 'Unassigned');
-            this.showToast(`${item.item} assigned to ${effName}`);
-          } else {
-            this.showToast(res.message || 'Could not assign item');
+      if (!this.isEditing && item.id) {
+        const payload = type === 'top'
+          ? { topAssignments: [{ id: item.id, assignedemployeeid: null, employeenote: null }] }
+          : { bottomAssignments: [{ id: item.id, assignedemployeeid: null, employeenote: null }] };
+
+        this.orderService.assignOrderEmployees(this.orderId, payload).subscribe({
+          next: (res: ResponseDto) => {
+            if (res.isSuccess && res.responseObject) {
+              this.order = res.responseObject;
+              const effName = this.order.order.assignedemployeename || 'Unassigned';
+              this.showToast(`${item.item} assigned to ${effName}`);
+            } else {
+              item.assignedemployeeid = prevEmpId;
+              item.assignedemployeename = prevEmpName;
+              item.employeenote = prevNote;
+              this.showToast(res.message || 'Could not assign item');
+            }
+          },
+          error: () => {
+            item.assignedemployeeid = prevEmpId;
+            item.assignedemployeename = prevEmpName;
+            item.employeenote = prevNote;
+            this.showToast('Failed to update item assignment');
           }
-        },
-        error: () => this.showToast('Failed to update item assignment')
-      });
+        });
+      }
+      return;
     }
+
+    const nextEmpName = this.getEmployeeName(normalized);
+    // Update model first so Angular resets the native <select> cleanly if cancelled
+    item.assignedemployeeid = normalized;
+    item.assignedemployeename = nextEmpName;
+    this.pendingAssignment = {
+      scope: type,
+      employeeId: normalized,
+      employeeName: nextEmpName,
+      item,
+      itemLabel: item.item,
+      previousEmployeeId: prevEmpId,
+      previousEmployeeName: prevEmpName,
+      previousNote: prevNote,
+      isEditingNoteOnly: false
+    };
+    this.assignNoteDraft = prevEmpId === normalized ? (prevNote || '') : '';
+    this.showAssignNoteDialog = true;
+  }
+
+  openEditAssignNote(scope: 'order' | 'top' | 'bottom', item?: TopItem | BottomItem): void {
+    if (scope === 'order') {
+      const empId = this.order.order.assignedemployeeid ? Number(this.order.order.assignedemployeeid) : null;
+      if (!empId) return;
+      const empName = this.order.order.assignedemployeename || this.getEmployeeName(empId);
+      const currentNote = this.order.order.employeenote || null;
+      this.pendingAssignment = {
+        scope: 'order',
+        employeeId: empId,
+        employeeName: empName,
+        previousEmployeeId: empId,
+        previousEmployeeName: empName,
+        previousNote: currentNote,
+        isEditingNoteOnly: true
+      };
+      this.assignNoteDraft = currentNote || '';
+      this.showAssignNoteDialog = true;
+      return;
+    }
+
+    if (!item) return;
+    const empId = item.assignedemployeeid ? Number(item.assignedemployeeid) : null;
+    if (!empId) return;
+    const empName = item.assignedemployeename || this.getEmployeeName(empId);
+    const currentNote = item.employeenote || null;
+    this.pendingAssignment = {
+      scope,
+      employeeId: empId,
+      employeeName: empName,
+      item,
+      itemLabel: item.item,
+      previousEmployeeId: empId,
+      previousEmployeeName: empName,
+      previousNote: currentNote,
+      isEditingNoteOnly: true
+    };
+    this.assignNoteDraft = currentNote || '';
+    this.showAssignNoteDialog = true;
+  }
+
+  private restorePendingAssignment(pa: NonNullable<typeof this.pendingAssignment>): void {
+    if (pa.scope === 'order') {
+      this.order.order.assignedemployeeid = pa.previousEmployeeId;
+      this.order.order.assignedemployeename = pa.previousEmployeeName;
+      this.order.order.employeenote = pa.previousNote;
+    } else if (pa.item) {
+      pa.item.assignedemployeeid = pa.previousEmployeeId;
+      pa.item.assignedemployeename = pa.previousEmployeeName;
+      pa.item.employeenote = pa.previousNote;
+    }
+  }
+
+  cancelAssignNoteDialog(): void {
+    if (this.assignNoteSaving) return;
+    if (this.pendingAssignment) {
+      this.restorePendingAssignment(this.pendingAssignment);
+    }
+    this.showAssignNoteDialog = false;
+    this.pendingAssignment = null;
+    this.assignNoteDraft = '';
+  }
+
+  confirmAssignNoteDialog(): void {
+    if (!this.pendingAssignment || this.assignNoteSaving) return;
+    const pa = this.pendingAssignment;
+    const cleanNote = this.assignNoteDraft.trim() || null;
+
+    if (pa.scope === 'order') {
+      this.order.order.assignedemployeeid = pa.employeeId;
+      this.order.order.assignedemployeename = pa.employeeName;
+      this.order.order.employeenote = cleanNote;
+    } else if (pa.item) {
+      pa.item.assignedemployeeid = pa.employeeId;
+      pa.item.assignedemployeename = pa.employeeName;
+      pa.item.employeenote = cleanNote;
+    }
+
+    if (this.isEditing || (pa.scope !== 'order' && !pa.item?.id)) {
+      this.showAssignNoteDialog = false;
+      this.pendingAssignment = null;
+      this.assignNoteDraft = '';
+      this.showToast('Note saved. Click Save to apply changes.');
+      return;
+    }
+
+    const payload = pa.scope === 'order'
+      ? { assignedemployeeid: pa.employeeId, employeenote: cleanNote }
+      : pa.scope === 'top'
+        ? { topAssignments: [{ id: pa.item!.id!, assignedemployeeid: pa.employeeId, employeenote: cleanNote }] }
+        : { bottomAssignments: [{ id: pa.item!.id!, assignedemployeeid: pa.employeeId, employeenote: cleanNote }] };
+
+    this.assignNoteSaving = true;
+    this.orderService.assignOrderEmployees(this.orderId, payload).subscribe({
+      next: (res: ResponseDto) => {
+        this.assignNoteSaving = false;
+        if (res.isSuccess && res.responseObject) {
+          this.order = res.responseObject;
+          const msg = pa.isEditingNoteOnly
+            ? 'Employee note updated'
+            : pa.scope === 'order'
+              ? `Order assigned to ${pa.employeeName}`
+              : `${pa.itemLabel || 'Item'} assigned to ${pa.employeeName}`;
+          this.showToast(msg);
+        } else {
+          this.restorePendingAssignment(pa);
+          this.showToast(res.message || 'Could not update assignment');
+        }
+        this.showAssignNoteDialog = false;
+        this.pendingAssignment = null;
+        this.assignNoteDraft = '';
+      },
+      error: () => {
+        this.assignNoteSaving = false;
+        this.restorePendingAssignment(pa);
+        this.showAssignNoteDialog = false;
+        this.pendingAssignment = null;
+        this.assignNoteDraft = '';
+        this.showToast('Failed to update employee assignment');
+      }
+    });
   }
 
   get totalItemCount(): number {
@@ -271,6 +472,9 @@ export class OrderDetailsComponent implements OnInit {
         const itemToUpdate = {
           ...(existing?.id ? { id: existing.id } : {}),
           ...(existing?.ordertableid ? { ordertableid: existing.ordertableid } : {}),
+          ...(existing?.assignedemployeeid !== undefined ? { assignedemployeeid: existing.assignedemployeeid } : {}),
+          ...(existing?.assignedemployeename !== undefined ? { assignedemployeename: existing.assignedemployeename } : {}),
+          ...(existing?.employeenote !== undefined ? { employeenote: existing.employeenote } : {}),
           ...event.item
         };
         delete itemToUpdate._index;
@@ -287,6 +491,9 @@ export class OrderDetailsComponent implements OnInit {
         const itemToUpdate = {
           ...(existing?.id ? { id: existing.id } : {}),
           ...(existing?.ordertableid ? { ordertableid: existing.ordertableid } : {}),
+          ...(existing?.assignedemployeeid !== undefined ? { assignedemployeeid: existing.assignedemployeeid } : {}),
+          ...(existing?.assignedemployeename !== undefined ? { assignedemployeename: existing.assignedemployeename } : {}),
+          ...(existing?.employeenote !== undefined ? { employeenote: existing.employeenote } : {}),
           ...event.item
         };
         delete itemToUpdate._index;
@@ -398,7 +605,7 @@ export class OrderDetailsComponent implements OnInit {
       if (isTopItem(item)) {
         const isBlouse = String(item.item || '').trim().toLowerCase() === 'blouse';
         Object.entries(item).forEach(([key, value]) => {
-          if (value !== null && value !== undefined && value !== 0 && value !== '' && key !== 'clothimage' && key !== 'designimage' && key !== 'price' && key !== 'id' && key !== 'ordertableid' && key !== 'assignedemployeeid' && key !== 'assignedemployeename') {
+          if (value !== null && value !== undefined && value !== 0 && value !== '' && key !== 'clothimage' && key !== 'designimage' && key !== 'price' && key !== 'id' && key !== 'ordertableid' && key !== 'assignedemployeeid' && key !== 'assignedemployeename' && key !== 'employeenote') {
             if (isBlouse && (key === 'astar' || key === 'sidecut')) return;
             if (!isBlouse && (key === 'dori' || key === 'pad' || key === 'openingside' || key === 'style')) return;
             if (typeof value === 'boolean') {
@@ -416,7 +623,7 @@ export class OrderDetailsComponent implements OnInit {
         });
       } else if (isBottomItem(item)) {
         Object.entries(item).forEach(([key, value]) => {
-          if (value !== null && value !== undefined && value !== 0 && value !== '' && key !== 'designimage' && key !== 'price' && key !== 'id' && key !== 'ordertableid' && key !== 'assignedemployeeid' && key !== 'assignedemployeename') {
+          if (value !== null && value !== undefined && value !== 0 && value !== '' && key !== 'designimage' && key !== 'price' && key !== 'id' && key !== 'ordertableid' && key !== 'assignedemployeeid' && key !== 'assignedemployeename' && key !== 'employeenote') {
             if (typeof value === 'boolean') {
               itemFields.push({ label: key.charAt(0).toUpperCase() + key.slice(1), value: value ? 'Yes' : 'No' });
             } else {

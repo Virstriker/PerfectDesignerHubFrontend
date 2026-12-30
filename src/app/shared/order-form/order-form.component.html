@@ -133,7 +133,8 @@
         <select
           id="orderEmployee"
           class="control select-control"
-          [(ngModel)]="order.order.assignedemployeeid"
+          [ngModel]="order.order.assignedemployeeid || null"
+          (ngModelChange)="onOrderEmployeeChange($event)"
         >
           <option [ngValue]="null">Unassigned</option>
           <option *ngFor="let emp of employees" [ngValue]="emp.id">
@@ -141,6 +142,22 @@
           </option>
         </select>
         <small class="field-hint">You can also override individual items on the right.</small>
+
+        <div class="emp-note-preview" *ngIf="order.order.assignedemployeeid">
+          <div class="emp-note-content" *ngIf="order.order.employeenote; else addFormOrderNoteTpl">
+            <i class="bi bi-sticky-fill emp-note-icon"></i>
+            <div class="emp-note-body">
+              <small>Note for employee</small>
+              <p>{{ order.order.employeenote }}</p>
+            </div>
+            <button type="button" class="btn-note-link" (click)="openEditAssignNote('order')">Edit</button>
+          </div>
+          <ng-template #addFormOrderNoteTpl>
+            <button type="button" class="btn-note-link add-note-trigger" (click)="openEditAssignNote('order')">
+              <i class="bi bi-plus-circle"></i> Add employee note
+            </button>
+          </ng-template>
+        </div>
       </div>
     </div>
 
@@ -167,7 +184,10 @@
               </div>
               <div class="item-assign-row" *ngIf="showEmployeeAssign && employees.length > 0" (click)="$event.stopPropagation()">
                 <i class="bi bi-person-badge"></i>
-                <select class="item-assign-select" [(ngModel)]="item.assignedemployeeid" aria-label="Assign employee for this item">
+                <select class="item-assign-select"
+                  [ngModel]="item.assignedemployeeid || null"
+                  (ngModelChange)="onItemEmployeeChange('top', item, $event)"
+                  aria-label="Assign employee for this item">
                   <option [ngValue]="null">
                     {{ order.order.assignedemployeeid ? 'Order: ' + getEmployeeName(order.order.assignedemployeeid) : 'Unassigned' }}
                   </option>
@@ -175,6 +195,20 @@
                     {{ emp.employeeName }} (ID: {{ emp.id }})
                   </option>
                 </select>
+              </div>
+              <div class="item-emp-note-row" *ngIf="showEmployeeAssign && item.assignedemployeeid" (click)="$event.stopPropagation()">
+                <ng-container *ngIf="item.employeenote; else addFormTopNoteTpl">
+                  <div class="item-emp-note-text">
+                    <i class="bi bi-sticky-fill"></i>
+                    <span>{{ item.employeenote }}</span>
+                  </div>
+                  <button type="button" class="btn-note-link" (click)="$event.stopPropagation(); openEditAssignNote('top', item)">Edit</button>
+                </ng-container>
+                <ng-template #addFormTopNoteTpl>
+                  <button type="button" class="btn-note-link add-note-trigger" (click)="$event.stopPropagation(); openEditAssignNote('top', item)">
+                    <i class="bi bi-plus-circle"></i> Add note
+                  </button>
+                </ng-template>
               </div>
             </div>
             <div class="price" *ngIf="showPrice">${{ item.price }}</div>
@@ -202,7 +236,10 @@
               </div>
               <div class="item-assign-row" *ngIf="showEmployeeAssign && employees.length > 0" (click)="$event.stopPropagation()">
                 <i class="bi bi-person-badge"></i>
-                <select class="item-assign-select" [(ngModel)]="item.assignedemployeeid" aria-label="Assign employee for this item">
+                <select class="item-assign-select"
+                  [ngModel]="item.assignedemployeeid || null"
+                  (ngModelChange)="onItemEmployeeChange('bottom', item, $event)"
+                  aria-label="Assign employee for this item">
                   <option [ngValue]="null">
                     {{ order.order.assignedemployeeid ? 'Order: ' + getEmployeeName(order.order.assignedemployeeid) : 'Unassigned' }}
                   </option>
@@ -210,6 +247,20 @@
                     {{ emp.employeeName }} (ID: {{ emp.id }})
                   </option>
                 </select>
+              </div>
+              <div class="item-emp-note-row" *ngIf="showEmployeeAssign && item.assignedemployeeid" (click)="$event.stopPropagation()">
+                <ng-container *ngIf="item.employeenote; else addFormBottomNoteTpl">
+                  <div class="item-emp-note-text">
+                    <i class="bi bi-sticky-fill"></i>
+                    <span>{{ item.employeenote }}</span>
+                  </div>
+                  <button type="button" class="btn-note-link" (click)="$event.stopPropagation(); openEditAssignNote('bottom', item)">Edit</button>
+                </ng-container>
+                <ng-template #addFormBottomNoteTpl>
+                  <button type="button" class="btn-note-link add-note-trigger" (click)="$event.stopPropagation(); openEditAssignNote('bottom', item)">
+                    <i class="bi bi-plus-circle"></i> Add note
+                  </button>
+                </ng-template>
               </div>
             </div>
             <div class="price" *ngIf="showPrice">${{ item.price }}</div>
@@ -257,6 +308,43 @@
 
   <!-- Backdrop for customer dropdown -->
   <div class="backdrop" *ngIf="isDropdownOpen" (click)="isDropdownOpen = false"></div>
+
+  <!-- Assign Employee Note Modal -->
+  <div class="assign-note-overlay" *ngIf="showAssignNoteDialog && pendingAssignment" (click)="cancelAssignNoteDialog()">
+    <div class="assign-note-dialog" (click)="$event.stopPropagation()">
+      <div class="assign-note-head">
+        <div class="assign-note-title-wrap">
+          <i class="bi bi-sticky-fill assign-note-icon"></i>
+          <h3>{{ pendingAssignment.isEditingNoteOnly ? ('Note for ' + pendingAssignment.employeeName) : ('Assign to ' + pendingAssignment.employeeName) }}</h3>
+        </div>
+        <button type="button" class="assign-note-close" (click)="cancelAssignNoteDialog()">&times;</button>
+      </div>
+      <div class="assign-note-body">
+        <div class="assign-note-target">
+          <span>Target:</span>
+          <strong>{{ pendingAssignment.scope === 'order' ? 'Whole Order' : pendingAssignment.itemLabel }}</strong>
+        </div>
+        <label for="formAssignNoteInput" class="assign-note-label">Note / Instructions for Employee (Optional)</label>
+        <textarea
+          id="formAssignNoteInput"
+          class="assign-note-textarea"
+          [(ngModel)]="assignNoteDraft"
+          maxlength="1000"
+          rows="4"
+          placeholder="Add instructions or note for employee (optional)..."
+          (keydown.control.enter)="confirmAssignNoteDialog()"
+          autofocus
+        ></textarea>
+        <div class="assign-note-counter">{{ assignNoteDraft.length }} / 1000</div>
+      </div>
+      <div class="assign-note-actions">
+        <button type="button" class="assign-btn-cancel" (click)="cancelAssignNoteDialog()">Cancel</button>
+        <button type="button" class="assign-btn-confirm" (click)="confirmAssignNoteDialog()">
+          {{ pendingAssignment.isEditingNoteOnly ? 'Save Note' : 'Assign' }}
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Add Item Dialog Popup -->
   <app-add-item-dialog
